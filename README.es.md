@@ -1,63 +1,95 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" alt="Ícono de Isla">
+
 # Isla
 
-**Un notch para quien trabaja con agentes de IA.** Isla convierte el notch de la MacBook en una vista en vivo de tus sesiones de Claude Code y Codex: quién está trabajando, qué está haciendo ahora y el momento en que alguno te necesita. Además, música con letra sincronizada, fondo animado y pantalla bloqueada que combinan. Nativa y gratis.
+**Tus agentes de IA, viviendo en el notch de tu MacBook.**
 
-[English](README.md)
+Mirá quién está trabajando, enterate al toque cuando alguno te necesita y volvé a él con un clic.<br>
+Gratis, open source, y todo queda en tu Mac.
 
-![Isla abierta](docs/images/es/open.png)
+[![Release](https://img.shields.io/github/v/release/Feli2arias/isla?style=flat-square&color=ff7a59)](https://github.com/Feli2arias/isla/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/Feli2arias/isla/total?style=flat-square&color=7c6cff)](https://github.com/Feli2arias/isla/releases)
+[![macOS 26+](https://img.shields.io/badge/macOS-26%2B-111?style=flat-square&logo=apple)](#instalar)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-5ed6a8?style=flat-square)](LICENSE)
 
-<p align="center"><img src="docs/images/mascots.gif" width="340" alt="Chispa y Bit, las mascotas de Isla"></p>
+```bash
+brew install --cask feli2arias/tap/isla
+```
 
-## Para gente con agentes
+<img src="docs/images/es/demo.gif" width="760" alt="Isla en el notch: agentes trabajando, uno te necesita y después termina">
 
-- **Quién trabaja.** Al lado del notch camina una mascota mientras un agente trabaja: **Chispa** para Claude Code, **Bit** para Codex.
-- **"Te necesita".** Cuando un agente frena para pedir permiso o hacerte una pregunta, el notch se pone amarillo y la mascota te hace señas. Se acabó volver y descubrir que estuvo esperando 20 minutos.
-- **Qué está haciendo.** Cada sesión muestra su paso actual: *Editando AppState.swift*, *Corriendo npm test*, *Buscando en la web*…
-- **Ir directo.** Tocás una sesión (o el aviso) e Isla trae su ventana al frente: Terminal, Ghostty, iTerm, VS Code, Cursor, T3 Code…
-- **Avisos al celular.** Opcional, con [ntfy](https://ntfy.sh) (gratis, sin cuenta) cuando un agente termina o te necesita; por defecto solo si no estás en la Mac.
-- **No se duerme mientras trabajan.** Con agentes corriendo la Mac no entra en reposo. El modo tapa cerrada la deja trabajando con la tapa baja (pide tu clave cada vez y se apaga solo con batería baja).
-- **Uso del plan.** Límites de 5 h y semanales de Claude y Codex, con aviso al 80 % y 95 % y cuando se renuevan.
+<sub>Funciona con Claude Code · Codex · Gemini CLI · OpenCode · Cursor CLI · Aider · Amp · Copilot CLI · Goose · Crush · Qwen Code · Droid</sub>
 
-## Y se ve lindo
+[English](README.md) · [Español](README.es.md)
 
-- **Música** de cualquier app, con controles y **letra sincronizada**; tocá la portada para verla en grande.
-- **Temas** que pintan todo a la vez (el tema Música toma los colores de la portada).
-- **Liquid Glass de verdad** (`NSGlassEffectView`) en el notch abierto y los ajustes.
-- **Fondo animado**: un degradado lento en todas las pantallas, que se pausa cuando no se ve o en bajo consumo.
-- **Pantalla bloqueada**: los mismos colores, reloj y un mini reproductor; tocá la portada para la letra en grande.
-- **Estante**: soltá archivos en el notch y sacalos después o mandalos por AirDrop.
-- Batería de la Mac y los AirPods, bloqueo automático cuando te alejás con el iPhone o el Watch, y bordes de color en la ventana activa.
+</div>
+
+## Por qué
+
+- Tenés Claude Code en una pestaña, Codex en otra y Gemini en una tercera. Uno está esperando un permiso hace 20 minutos.
+- Fijarte "¿ya terminó?" es cambiar de ventana y perder la concentración.
+- Tu notch no hace nada.
+
+Isla convierte el notch en una vista en vivo de todos los agentes de tu Mac. Una mascota pixelada camina al lado mientras trabajan, te hace señas cuando uno te necesita y festeja cuando terminan.
+
+## Las mascotas
+
+<p align="center"><img src="docs/images/es/mascots.png" width="720" alt="Chispa, Bit y Mochi en todos sus estados: trabajando, te necesita, terminó y durmiendo"></p>
+
+**Chispa** acompaña a Claude Code, **Bit** a Codex y **Mochi** a todos los demás agentes. Cada una tiene cuatro estados: trabajando, te necesita, terminó y durmiendo.
+
+## Qué hace
 
 | | |
 |---|---|
-| ![Te necesita](docs/images/es/needs-you.png) | ![Agente terminó](docs/images/es/finished.png) |
-| ![Letra](docs/images/es/lyrics.png) | ![Pantalla bloqueada](docs/images/es/lock.png) |
+| ![Te necesita](docs/images/es/needs-you.png) | ![Terminó](docs/images/es/finished.png) |
+| **Te necesita.** Cuando un agente frena para pedir permiso o hacerte una pregunta, el notch se pone amarillo y la mascota te hace señas. | **Terminó.** Un aviso cuando un turno termina, con el nombre del proyecto. |
+| ![Agentes](docs/images/es/open.png) | ![Letra](docs/images/es/lyrics.png) |
+| **Qué está haciendo cada uno.** *Editando AuthView.swift*, *Corriendo npm test*, *Buscando en la web*… Tocá una sesión y trae su ventana al frente. | **Música con letra sincronizada**, de cualquier app. Tocá la portada para verla en grande. |
+
+Y además:
+
+- **Avisos al celular** con [ntfy](https://ntfy.sh) (gratis, sin cuenta) cuando un agente termina o te necesita; por defecto solo si no estás en la Mac.
+- **No se duerme mientras trabajan.** Sin reposo con agentes corriendo, y un modo opcional con la tapa cerrada.
+- **Uso del plan** de Claude y Codex (5 h y semanal), con aviso al 80 % y 95 % y cuando se renuevan.
+- **Liquid Glass de verdad**, fondo animado y **pantalla bloqueada** a juego con mini reproductor.
+- **Estante** para archivos, batería de la Mac y los AirPods, y bloqueo automático cuando te alejás con el iPhone.
+
+## Agentes compatibles
+
+| Agente | Trabajando / libre | Paso actual | Te necesita | Uso del plan |
+|---|:---:|:---:|:---:|:---:|
+| Claude Code | ✓ | ✓ | ✓ | ✓ |
+| Codex | ✓ | ✓ | ✓ | ✓ |
+| Gemini CLI, OpenCode, Cursor CLI, Aider, Amp, Copilot CLI, Goose, Crush, Qwen Code, Droid | ✓ | | | |
+
+Claude Code y Codex dejan transcripciones locales, así que Isla sabe exactamente qué hacen. A los demás los sigue por su uso de CPU. ¿Falta el tuyo? [Pedilo acá](https://github.com/Feli2arias/isla/issues/new?title=Agent%20request%3A%20).
 
 ## Instalar
 
-**Requisitos:** macOS 26 (Tahoe) en una Mac con notch. Sin notch, Isla igual aparece arriba de la pantalla.
+**Requisitos:** macOS 26 (Tahoe). El notch suma pero no es obligatorio: sin notch, Isla aparece arriba de la pantalla.
 
-1. Bajá `Isla-vX.Y.Z.zip` de [Releases](../../releases/latest) y descomprimilo.
-2. Mové **Isla.app** a Aplicaciones.
-3. La primera vez, **clic derecho → Abrir** (Isla es gratis y no está notarizada: eso requiere la cuenta paga de desarrollador de Apple). Si macOS igual no la deja abrir:
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/Isla.app
-   ```
-
-Desde ahí se abre sola con la Mac (se puede apagar en Ajustes).
-
-### Compilar
+**Homebrew** (recomendado, abre sin el aviso de seguridad):
 
 ```bash
-brew install xcodegen
-./scripts/install.sh   # compila en Release, instala en /Applications y la abre
+brew install --cask feli2arias/tap/isla
 ```
 
-Tests de la lógica: `swift test --package-path Packages/IslaCore`.
+**O bajá** `Isla-vX.Y.Z.zip` de [Releases](https://github.com/Feli2arias/isla/releases/latest), descomprimilo y mové **Isla.app** a Aplicaciones.
+
+> [!IMPORTANT]
+> Isla es gratis y no está notarizada (eso requiere la cuenta paga de desarrollador de Apple). Si bajaste el zip, la primera vez macOS la va a bloquear: abrí **Ajustes del Sistema → Privacidad y seguridad** y tocá **Abrir igual**, o corré:
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/Isla.app
+> ```
+
+Isla habla español e inglés (Ajustes › General) y desde ahí se abre sola con la Mac.
 
 ## Privacidad
 
-Isla lee las transcripciones **locales** de tus agentes (`~/.claude`, `~/.codex`) para saber qué hacen. Nada de tu código ni de tus prompts sale de la Mac. Las únicas consultas a internet son:
+Isla lee los archivos **locales** de tus agentes y la lista de procesos. Sin cuenta, sin analíticas, y nada de tu código ni tus prompts sale de la Mac. Las únicas consultas a internet son:
 
 | Qué | Adónde | Qué se envía |
 |---|---|---|
@@ -68,11 +100,31 @@ Isla lee las transcripciones **locales** de tus agentes (`~/.claude`, `~/.codex`
 
 `Isla --diagnose` muestra lo que Isla ve, con los nombres ocultos salvo que agregues `--verbose`.
 
-## Para saber
+## Preguntas
 
-- **APIs privadas.** La capa de la pantalla bloqueada y un ajuste del vidrio usan APIs no documentadas de macOS. Se verifican al abrir y se apagan solas si Apple las cambia; también podés apagar la pantalla bloqueada en Ajustes. Por eso Isla no puede estar en la App Store.
-- **La detección de agentes** lee las transcripciones de Claude Code y Codex. "Te necesita" es una estimación para los pedidos de permiso (las transcripciones no los registran), calibrada para no dar falsas alarmas.
-- Isla no tiene relación con Anthropic ni OpenAI. Claude y Codex son marcas de sus dueños; Chispa y Bit son personajes propios de Isla.
+**¿Pone lenta la Mac?** Mira la lista de procesos cada 2 a 5 segundos y lee solo el final de las transcripciones. El fondo se pausa cuando no se ve o en bajo consumo.
+
+**¿Cómo sabe que un agente me necesita?** El registro de sesiones de Claude Code lo dice directamente. En Codex, Isla detecta una herramienta esperando sin actividad de CPU. Está calibrado para no dar falsas alarmas.
+
+**¿Por qué solo macOS 26?** Liquid Glass y algunas APIs nuevas de SwiftUI.
+
+**¿Está en la App Store?** No. La capa de la pantalla bloqueada y un ajuste del vidrio usan APIs no documentadas de macOS. Se verifican al abrir y se apagan solas si Apple las cambia.
+
+## Compilar
+
+```bash
+brew install xcodegen
+./scripts/install.sh   # compila en Release, instala en /Applications y la abre
+swift test --package-path Packages/IslaCore
+```
+
+Para sumar un agente, arrancá por `Packages/IslaCore/Sources/IslaCore/AgentClassifier.swift`. Los aportes son bienvenidos; para algo grande, abrí un issue primero.
+
+## Créditos
+
+Música con [mediaremote-adapter](https://github.com/ejbills/mediaremote-adapter) (BSD-3). Inspirada en Boring Notch, Alcove, Atoll y CodexBar.
+
+Isla no tiene relación con Anthropic, OpenAI, Google ni los creadores de ningún agente. Los nombres de productos son marcas de sus dueños; Chispa, Bit y Mochi son personajes propios de Isla.
 
 ## Licencia
 

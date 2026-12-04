@@ -38,9 +38,9 @@ struct ClosedNotchView: View {
         case .music:
             artwork
         case .agents:
-            // Claude wins when both are working.
+            // Claude first, then Codex, then the rest.
             let working = state.agents.sessions.filter { $0.activity == .working }
-            let kind: AgentKind = working.contains { $0.kind == .claude } || working.isEmpty ? .claude : .codex
+            let kind: AgentKind = working.map(\.kind).min { $0.priority < $1.priority } ?? .claude
             let critter = AgentCritter(kind: kind)
             AgentCritter(kind: kind, travel: max(notch.sideWidth - 10 - critter.width, 0))
         case let .needsYou(kind, _):

@@ -33,8 +33,8 @@ targets:
       properties:
         CFBundleDisplayName: Isla
         CFBundleName: Isla
-        CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "2.1.0"
+        CFBundleVersion: "3"
         LSMinimumSystemVersion: "26.0"
         CFBundleLocalizations: [es, en]
         LSApplicationCategoryType: public.app-category.utilities

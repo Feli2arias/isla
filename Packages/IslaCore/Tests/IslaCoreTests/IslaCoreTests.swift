@@ -119,6 +119,38 @@ import Testing
         #expect(AgentClassifier.kind(name: "zsh", path: "/bin/zsh") == nil)
     }
 
+    @Test func detectsOtherAgents() {
+        #expect(AgentClassifier.kind(name: "opencode", path: "/opt/homebrew/bin/opencode") == .opencode)
+        #expect(AgentClassifier.kind(name: "goose", path: "/Users/x/.local/bin/goose") == .goose)
+        #expect(AgentClassifier.kind(name: "crush", path: "/opt/homebrew/bin/crush") == .crush)
+        #expect(AgentClassifier.kind(name: "node", path: "/opt/homebrew/bin/node",
+                                     arguments: ["node", "--no-warnings", "/opt/homebrew/bin/gemini"]) == .gemini)
+        #expect(AgentClassifier.kind(name: "node", path: "/usr/local/bin/node",
+                                     arguments: ["node", "/usr/local/lib/node_modules/@github/copilot/index.js"]) == .copilot)
+        #expect(AgentClassifier.kind(name: "node", path: "/usr/local/bin/node",
+                                     arguments: ["node", "/Users/x/.local/share/cursor-agent/versions/1/index.js"]) == .cursor)
+        #expect(AgentClassifier.kind(name: "Python", path: "/usr/bin/python3",
+                                     arguments: ["python3", "/Users/x/.local/bin/aider", "--model", "x"]) == .aider)
+        #expect(AgentClassifier.kind(name: "node", path: "/opt/homebrew/bin/node",
+                                     arguments: ["node", "/Users/x/app/server.js"]) == nil)
+        #expect(AgentClassifier.kind(name: "node", path: "/opt/homebrew/bin/node", arguments: ["node"]) == nil)
+        #expect(AgentClassifier.kind(name: "Cursor", path: "/Applications/Cursor.app/Contents/MacOS/Cursor") == nil)
+    }
+
+    @Test func mightBeAgent() {
+        #expect(AgentClassifier.mightBeAgent("2.1.12"))
+        #expect(AgentClassifier.mightBeAgent("node"))
+        #expect(AgentClassifier.mightBeAgent("python3.12"))
+        #expect(AgentClassifier.mightBeAgent("amp"))
+        #expect(!AgentClassifier.mightBeAgent("Safari"))
+    }
+
+    @Test func priorities() {
+        #expect(AgentKind.claude.priority < AgentKind.codex.priority)
+        #expect(AgentKind.codex.priority < AgentKind.gemini.priority)
+        #expect(!AgentKind.gemini.readsTranscript)
+    }
+
     @Test func activity() {
         #expect(AgentClassifier.activity(cpuPercent: 5, secondsSinceWrite: nil) == .working)
         #expect(AgentClassifier.activity(cpuPercent: 0.2, secondsSinceWrite: 5) == .working)

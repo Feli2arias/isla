@@ -15,7 +15,7 @@ struct AgentSession: Identifiable, Equatable, Sendable {
     var ancestors: [pid_t] = []
 }
 
-/// Watches running Claude Code and Codex processes and decides whether each is working.
+/// Watches running coding agents (Claude Code, Codex, Gemini CLI, OpenCode…) and decides whether each is working.
 @MainActor
 @Observable
 final class AgentMonitor {
@@ -24,6 +24,12 @@ final class AgentMonitor {
     /// Consecutive idle scans before a working agent counts as finished.
     private static let idleScansToFinish = 2
     private static let minimumWorkToNotify: TimeInterval = 8
+    /// Agents followed by CPU only: a quiet moment (waiting on the model) isn't the end of a turn.
+    private static let cpuHold: TimeInterval = 15
+    /// …and the start-up burst of a CLI isn't work.
+    private static let cpuWarmUp: TimeInterval = 8
+    /// CPU-only agents must have been busy this long for a "finished" alert.
+    private static let cpuMinimumWork: TimeInterval = 15
 
     var sessions: [AgentSession] = []
     var workingCount: Int { sessions.filter { $0.activity == .working }.count }
@@ -40,6 +46,8 @@ final class AgentMonitor {
     @ObservationIgnored private var workingSince: [pid_t: Date] = [:]
     /// Consecutive scans that looked like "needs you"; one alone could be a tool starting up.
     @ObservationIgnored private var waitingStreak: [pid_t: Int] = [:]
+    /// Last scan a CPU-only agent was busy.
+    @ObservationIgnored private var lastBusy: [pid_t: Date] = [:]
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var isScanning = false
 
@@ -78,7 +86,7 @@ final class AgentMonitor {
         for raw in result.agents {
             let before = sessions.first { $0.id == raw.pid }?.activity
             let wasWorking = before == .working || before == .needsYou
-            var activity = raw.activity
+            var activity = raw.kind.readsTranscript ? raw.activity : smoothedCPUActivity(raw, now: now)
             if activity == .needsYou {
                 let streak = (waitingStreak[raw.pid] ?? 0) + 1
                 waitingStreak[raw.pid] = streak
@@ -117,12 +125,19 @@ final class AgentMonitor {
         idleStreak = idleStreak.filter { alive.contains($0.key) }
         workingSince = workingSince.filter { alive.contains($0.key) }
         waitingStreak = waitingStreak.filter { alive.contains($0.key) }
+        lastBusy = lastBusy.filter { alive.contains($0.key) }
         next.sort { lhs, rhs in
             if lhs.activity != rhs.activity { return Self.rank(lhs.activity) < Self.rank(rhs.activity) }
             return lhs.startedAt > rhs.startedAt
         }
         if next != sessions { sessions = next }
         scheduleNext()
+    }
+
+    private func smoothedCPUActivity(_ raw: AgentScanner.RawAgent, now: Date) -> AgentActivity {
+        if raw.activity == .working, now.timeIntervalSince(raw.startedAt) > Self.cpuWarmUp { lastBusy[raw.pid] = now }
+        guard let last = lastBusy[raw.pid], now.timeIntervalSince(last) < Self.cpuHold else { return .idle }
+        return .working
     }
 
     private static func rank(_ activity: AgentActivity) -> Int {
@@ -135,7 +150,12 @@ final class AgentMonitor {
 
     private func finish(pid: pid_t, kind: AgentKind, project: String, startedAt: Date, isServer: Bool, at now: Date) {
         defer { workingSince[pid] = nil; idleStreak[pid] = 0 }
-        guard let since = workingSince[pid], now.timeIntervalSince(since) >= Self.minimumWorkToNotify else { return }
+        guard let since = workingSince[pid] else { return }
+        if kind.readsTranscript {
+            guard now.timeIntervalSince(since) >= Self.minimumWorkToNotify else { return }
+        } else {
+            guard let last = lastBusy[pid], last.timeIntervalSince(since) >= Self.cpuMinimumWork else { return }
+        }
         onFinished?(AgentSession(id: pid, kind: kind, project: project, startedAt: startedAt, isBackgroundServer: isServer, activity: .idle))
     }
 }
@@ -169,8 +189,11 @@ enum AgentScanner {
 
         // Only processes whose short name could be an agent get the (slower) path lookup.
         var kinds: [pid_t: AgentKind] = [:]
-        for process in all where AgentScanner.mightBeAgent(process.name) {
-            if let kind = AgentClassifier.kind(name: process.name, path: ProcessInspector.path(process.pid)) {
+        for process in all where AgentClassifier.mightBeAgent(process.name) {
+            let path = ProcessInspector.path(process.pid)
+            let runtime = AgentClassifier.isRuntime(process.name) || AgentClassifier.isRuntime((path as NSString).lastPathComponent)
+            let arguments = runtime ? ProcessInspector.arguments(process.pid) : []
+            if let kind = AgentClassifier.kind(name: process.name, path: path, arguments: arguments) {
                 kinds[process.pid] = kind
             }
         }
@@ -263,6 +286,9 @@ enum AgentScanner {
                     insight = summary.insight
                     lastWrite = file.modified
                 }
+            case .gemini, .opencode, .cursor, .aider, .amp, .copilot, .goose, .crush, .qwen, .droid:
+                // No transcript Isla can read: CPU decides (smoothed in AgentMonitor).
+                break
             case .codex:
                 // The rollout started in this folder; with a single Codex running, the newest one.
                 let own = codexRollouts.filter { $0.cwd == cwd }.max { $0.file.modified < $1.file.modified }?.file
@@ -322,13 +348,6 @@ enum AgentScanner {
             return URL(fileURLWithPath: String(path[..<range.lowerBound])).lastPathComponent
         }
         return nil
-    }
-
-    /// Claude Code's native binary is named after its version ("2.1.12"); Codex's is "codex".
-    static func mightBeAgent(_ name: String) -> Bool {
-        let lower = name.lowercased()
-        if lower == "claude" || lower == "codex" { return true }
-        return !name.isEmpty && name.allSatisfy { $0.isNumber || $0 == "." }
     }
 
     private static func claudeProjectFolder(for cwd: String) -> URL {

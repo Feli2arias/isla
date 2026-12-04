@@ -682,12 +682,12 @@
         }
       }
     },
-    "Claude Code y Codex: si trabajan, qué hacen y cuándo te necesitan. Tocá uno para ir a su ventana." : {
+    "Claude Code, Codex, Gemini, OpenCode y más: si trabajan, qué hacen y cuándo te necesitan. Tocá uno para ir a su ventana." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code and Codex: whether they're working, what they're doing and when they need you. Click one to jump to its window."
+            "value" : "Claude Code, Codex, Gemini, OpenCode and more: whether they're working, what they're doing and when they need you. Click one to jump to its window."
           }
         }
       }

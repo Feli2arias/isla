@@ -33,7 +33,7 @@ enum SnapshotRenderer {
         ]
         for (name, configure) in scenarios {
             configure()
-            write(Canvas().environment(state), to: directory.appending(path: "\(name).png"))
+            write(SnapshotCanvas().environment(state), to: directory.appending(path: "\(name).png"))
         }
         state.settings.style = .black
         writeHosted(SettingsView().environment(state), size: CGSize(width: 520, height: 720), to: directory.appending(path: "8-ajustes.png"))
@@ -59,9 +59,12 @@ enum SnapshotRenderer {
         state.notch.isOpen = true
         state.notch.tab = .home
         state.notch.musicFocus = true
-        write(Canvas().environment(state), to: directory.appending(path: "11-musica-grande.png"))
+        write(SnapshotCanvas().environment(state), to: directory.appending(path: "11-musica-grande.png"))
         writeHosted(WelcomeView(onDone: {}).environment(state), size: CGSize(width: 560, height: 680), to: directory.appending(path: "12-bienvenida.png"))
         writeMascots(to: directory)
+        writeCrew(to: directory.appending(path: "crew.png"))
+        writeSocialCard(state: state, to: directory.appending(path: "social.png"))
+        writeDemo(state: state, to: directory)
     }
 
     private static let moods: [(CritterMood, String)] = [
@@ -69,20 +72,25 @@ enum SnapshotRenderer {
     ]
 
     /// Every mascot in every mood, big and frame by frame, plus one sheet with them all.
+    /// Each mascot with the file-name slug and the label it gets on the sheet.
+    private static let families: [(family: MascotFamily, slug: String, label: String)] = [
+        (.chispa, "claude", "Claude"), (.bit, "codex", "Codex"), (.mochi, "other", "Other agents"),
+    ]
+
     private static func writeMascots(to directory: URL) {
-        for kind in AgentKind.allCases {
+        for (family, slug, _) in families {
             for (mood, name) in moods {
-                write(mascotStrip(kind: kind, mood: mood), to: directory.appending(path: "20-mascota-\(kind.rawValue)-\(name).png"))
+                write(mascotStrip(family: family, mood: mood), to: directory.appending(path: "20-mascota-\(slug)-\(name).png"))
             }
         }
         let sheet = VStack(alignment: .leading, spacing: 12) {
-            ForEach(AgentKind.allCases, id: \.self) { kind in
+            ForEach(families, id: \.slug) { family, _, label in
                 ForEach(moods, id: \.1) { mood, name in
                     HStack(spacing: 16) {
-                        Text(verbatim: "\(kind.displayName)\n\(name)").font(.system(size: 13, weight: .medium)).foregroundStyle(.white).frame(width: 90, alignment: .leading)
-                        mascotStrip(kind: kind, mood: mood, pixel: 6)
+                        Text(verbatim: "\(label)\n\(name)").font(.system(size: 13, weight: .medium)).foregroundStyle(.white).frame(width: 90, alignment: .leading)
+                        mascotStrip(family: family, mood: mood, pixel: 6)
                         // Actual size, as in the notch.
-                        AgentCritter(kind: kind, mood: mood, travel: 0, pixel: 1.8, fixedTick: 1)
+                        AgentCritter(family: family, mood: mood, travel: 0, pixel: 1.8, fixedTick: 1)
                     }
                 }
             }
@@ -92,10 +100,10 @@ enum SnapshotRenderer {
         write(sheet, to: directory.appending(path: "20-mascotas.png"))
     }
 
-    private static func mascotStrip(kind: AgentKind, mood: CritterMood, pixel: CGFloat = 10) -> some View {
+    private static func mascotStrip(family: MascotFamily, mood: CritterMood, pixel: CGFloat = 10) -> some View {
         HStack(spacing: pixel * 2) {
             ForEach(0..<8, id: \.self) { tick in
-                AgentCritter(kind: kind, mood: mood, travel: 0, pixel: pixel, fixedTick: tick)
+                AgentCritter(family: family, mood: mood, travel: 0, pixel: pixel, fixedTick: tick)
                     .overlay(Rectangle().stroke(.white.opacity(0.12), lineWidth: 1))
             }
         }
@@ -103,7 +111,7 @@ enum SnapshotRenderer {
         .background(.black)
     }
 
-    private static func write(_ view: some View, to url: URL) {
+    static func write(_ view: some View, to url: URL) {
         let renderer = ImageRenderer(content: view)
         renderer.scale = 2
         guard let image = renderer.cgImage else { return }
@@ -129,17 +137,18 @@ enum SnapshotRenderer {
         window.orderOut(nil)
     }
 
-    private static func fillSampleData(_ state: AppState) {
+    static func fillSampleData(_ state: AppState) {
         state.notch.notchSize = CGSize(width: 186, height: 32)
-        state.media.track = NowPlaying(title: "Tu canción favorita", artist: "Artista", album: "Álbum", appName: "Spotify", duration: 214, elapsed: 83, anchor: Date(), isPlaying: true)
+        let en = isEnglish
+        state.media.track = NowPlaying(title: en ? "Your favorite song" : "Tu canción favorita", artist: en ? "Artist" : "Artista", album: en ? "Album" : "Álbum", appName: "Spotify", duration: 214, elapsed: 83, anchor: Date(), isPlaying: true)
         state.media.artwork = sampleArtwork()
         state.media.accent = Color(hue: 0.92, saturation: 0.6, brightness: 1)
         state.lyrics.lines = [
-            LyricLine(time: 0, text: "La línea que ya pasó"),
-            LyricLine(time: 40, text: "Otra que quedó atrás"),
-            LyricLine(time: 80, text: "Esta es la línea que suena ahora"),
-            LyricLine(time: 100, text: "Y esta es la que viene"),
-            LyricLine(time: 120, text: "Después esta otra"),
+            LyricLine(time: 0, text: en ? "The line that already played" : "La línea que ya pasó"),
+            LyricLine(time: 40, text: en ? "Another one left behind" : "Otra que quedó atrás"),
+            LyricLine(time: 80, text: en ? "This is the line playing now" : "Esta es la línea que suena ahora"),
+            LyricLine(time: 100, text: en ? "And this one comes next" : "Y esta es la que viene"),
+            LyricLine(time: 120, text: en ? "Then this other one" : "Después esta otra"),
         ]
         state.battery.hasBattery = true
         state.battery.percent = 82
@@ -156,12 +165,12 @@ enum SnapshotRenderer {
         fillAgents(state)
     }
 
-    private static func fillAgents(_ state: AppState) {
+    static func fillAgents(_ state: AppState) {
         state.agents.sessions = [
-            AgentSession(id: 4, kind: .claude, project: "landing", title: "Formulario de contacto", startedAt: Date().addingTimeInterval(-300), isBackgroundServer: false, activity: .needsYou, action: AgentAction(kind: .running, detail: "npm run deploy")),
+            AgentSession(id: 4, kind: .claude, project: "landing", title: isEnglish ? "Contact form" : "Formulario de contacto", startedAt: Date().addingTimeInterval(-300), isBackgroundServer: false, activity: .needsYou, action: AgentAction(kind: .running, detail: "npm run deploy")),
             AgentSession(id: 1, kind: .claude, project: "isla", startedAt: Date().addingTimeInterval(-720), isBackgroundServer: false, activity: .working, action: AgentAction(kind: .editing, detail: "AppState.swift")),
             AgentSession(id: 2, kind: .codex, project: "api", startedAt: Date().addingTimeInterval(-3_900), isBackgroundServer: false, activity: .working, action: AgentAction(kind: .running, detail: "swift test")),
-            AgentSession(id: 3, kind: .claude, project: "portfolio", startedAt: Date().addingTimeInterval(-60), isBackgroundServer: false, activity: .idle),
+            AgentSession(id: 3, kind: .gemini, project: "portfolio", startedAt: Date().addingTimeInterval(-60), isBackgroundServer: false, activity: .working),
         ]
     }
 
@@ -174,7 +183,7 @@ enum SnapshotRenderer {
 }
 
 /// A slice of desktop with the notch on top, so the snapshot shows context.
-private struct Canvas: View {
+struct SnapshotCanvas: View {
     var body: some View {
         ZStack(alignment: .top) {
             LinearGradient(colors: [Color(red: 0.16, green: 0.2, blue: 0.38), Color(red: 0.45, green: 0.3, blue: 0.5)], startPoint: .top, endPoint: .bottom)

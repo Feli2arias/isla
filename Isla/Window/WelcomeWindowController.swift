@@ -70,8 +70,9 @@ struct WelcomeView: View {
         VStack(spacing: 0) {
             VStack(spacing: 10) {
                 HStack(spacing: 18) {
-                    AgentCritter(kind: .claude, mood: .celebrating, travel: 0, pixel: 4)
-                    AgentCritter(kind: .codex, mood: .working, travel: 0, pixel: 4)
+                    AgentCritter(family: .chispa, mood: .celebrating, travel: 0, pixel: 4)
+                    AgentCritter(family: .bit, mood: .working, travel: 0, pixel: 4)
+                    AgentCritter(family: .mochi, mood: .working, travel: 0, pixel: 4)
                 }
                 .frame(height: 48)
                 Text("Isla").font(.system(size: 34, weight: .bold))
@@ -84,7 +85,7 @@ struct WelcomeView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 feature("sparkles", .orange, "Tus agentes, a la vista",
-                        "Claude Code y Codex: si trabajan, qué hacen y cuándo te necesitan. Tocá uno para ir a su ventana.")
+                        "Claude Code, Codex, Gemini, OpenCode y más: si trabajan, qué hacen y cuándo te necesitan. Tocá uno para ir a su ventana.")
                 feature("music.note", .pink, "Música con letra",
                         "La canción que suena, con controles y letra sincronizada.")
                 feature("paintpalette.fill", .purple, "Tu Mac más linda",

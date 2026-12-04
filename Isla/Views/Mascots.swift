@@ -17,7 +17,7 @@ enum CritterMood: Equatable, Sendable {
 /// Redraws at most 10 times a second (2 when sleeping), cheaper than a symbol effect at full
 /// display refresh, and not at all with Reduce Motion on.
 struct AgentCritter: View {
-    let kind: AgentKind
+    let family: MascotFamily
     let mood: CritterMood
     /// Room to move, in points, beyond the mascot's own width.
     let travel: CGFloat
@@ -31,11 +31,19 @@ struct AgentCritter: View {
     static let rows = 10
 
     init(kind: AgentKind, mood: CritterMood = .working, travel: CGFloat = 18, pixel: CGFloat = 1.8) {
-        self.init(kind: kind, mood: mood, travel: travel, pixel: pixel, fixedTick: nil)
+        self.init(family: MascotFamily(kind), mood: mood, travel: travel, pixel: pixel, fixedTick: nil)
     }
 
     init(kind: AgentKind, mood: CritterMood, travel: CGFloat, pixel: CGFloat, fixedTick: Int?) {
-        self.kind = kind
+        self.init(family: MascotFamily(kind), mood: mood, travel: travel, pixel: pixel, fixedTick: fixedTick)
+    }
+
+    init(family: MascotFamily, mood: CritterMood = .working, travel: CGFloat = 18, pixel: CGFloat = 1.8) {
+        self.init(family: family, mood: mood, travel: travel, pixel: pixel, fixedTick: nil)
+    }
+
+    init(family: MascotFamily, mood: CritterMood, travel: CGFloat, pixel: CGFloat, fixedTick: Int?) {
+        self.family = family
         self.mood = mood
         self.travel = travel
         self.pixel = pixel
@@ -61,7 +69,7 @@ struct AgentCritter: View {
     }
 
     private func sprite(_ frame: CritterFrame) -> some View {
-        let sprite = Mascots.sprite(for: kind)
+        let sprite = Mascots.sprite(for: family)
         // Walking glides smoothly; standing still snaps to whole points so the pixels stay crisp.
         let x = travel * frame.position
         return Canvas { context, _ in
@@ -73,15 +81,35 @@ struct AgentCritter: View {
     }
 }
 
+/// Which mascot draws an agent: Chispa for Claude, Bit for Codex, Mochi for every other agent.
+enum MascotFamily: CaseIterable, Sendable {
+    case chispa, bit, mochi
+
+    /// Claude and Codex get their own mascots; any other agent gets Mochi.
+    init(_ kind: AgentKind) {
+        self = kind == .claude ? .chispa : kind == .codex ? .bit : .mochi
+    }
+}
+
 /// Picks the drawings. The public build ships Isla's own mascots; a personal build
-/// (`Isla/Personal` present, see scripts/install.sh) can swap in private ones.
+/// (`Isla/Personal` present, see scripts/install.sh) can swap in private ones for Claude and
+/// Codex. Mochi is the same in both.
 enum Mascots {
     static func sprite(for kind: AgentKind) -> any CritterSprite.Type {
+        sprite(for: MascotFamily(kind))
+    }
+
+    static func sprite(for family: MascotFamily) -> any CritterSprite.Type {
+        switch family {
         #if PERSONAL_MASCOTS
-        kind == .claude ? ClawdSprite.self : CodexSprite.self
+        case .chispa: ClawdSprite.self
+        case .bit: CodexSprite.self
         #else
-        kind == .claude ? ChispaSprite.self : BitSprite.self
+        case .chispa: ChispaSprite.self
+        case .bit: BitSprite.self
         #endif
+        case .mochi: MochiSprite.self
+        }
     }
 }
 
@@ -343,5 +371,84 @@ enum BitSprite: CritterSprite {
         let art = antenna + [top] + screen + [bottom] + (frame.isSitting ? [] : [feet[frame.step]])
         let row = frame.isSitting ? 3 : 2 - frame.lift
         PixelArt.draw(art, palette: palette, column: 2, row: row, flipped: !frame.facingRight, in: &context, pixel: pixel)
+    }
+}
+
+/// "Mochi", Isla's mascot for any other coding agent: a soft mint rice-cake blob with a two-leaf
+/// sprout on top, bean eyes, rosy cheeks and tiny feet. Flat-bottomed and wider at the base, so it
+/// reads apart from Chispa's round ember and Bit's box. Lit from the top left.
+enum MochiSprite: CritterSprite {
+    static let alertAnchor = (column: 12, row: 3)
+    static let snoreOrigin = (column: 10, row: 2)
+    static let sparkleTint = Color(red: 1, green: 0.66, blue: 0.82)
+
+    private static let palette: [Character: Color] = [
+        "H": Palette.other.mix(with: .white, by: 0.4),
+        "B": Palette.other,
+        "S": Palette.other.mix(with: Color(red: 0.05, green: 0.3, blue: 0.36), by: 0.5),
+        "F": Palette.other.mix(with: Color(red: 0.03, green: 0.2, blue: 0.24), by: 0.72),
+        "G": Color(red: 0.62, green: 0.93, blue: 0.36),
+        "g": Color(red: 0.36, green: 0.7, blue: 0.24),
+        "s": Color(red: 0.3, green: 0.58, blue: 0.24),
+        "P": Color(red: 1, green: 0.6, blue: 0.78),
+        "y": Color(red: 1, green: 0.93, blue: 0.55),
+        "E": Color(red: 0.06, green: 0.13, blue: 0.14),
+        "W": .white,
+        "p": Color(red: 1, green: 0.56, blue: 0.62),
+        "m": Palette.other.mix(with: Color(red: 0.03, green: 0.15, blue: 0.15), by: 0.75),
+    ]
+
+    /// Sprout, three rows: the last one overlaps the top of the head, where the stem is planted.
+    /// It sways while walking, stands up when calling you, blooms when celebrating, flops when asleep.
+    private static let sway = [
+        ["...GG.....", "....Gg.GG.", ".....sGg.."],
+        ["..GG......", "...Gg..GG.", ".....sGg.."],
+    ]
+    private static let perked = [
+        ["....G.G...", "....GsG...", ".....s...."],
+        ["...G...G..", "....GsG...", ".....s...."],
+    ]
+    private static let bloom = [
+        ["....P.....", "...PyP.GG.", ".....sGg.."],
+        ["....W.....", "...PyP.GG.", ".....sGg.."],
+    ]
+    private static let droop = ["..........", "...gG.....", "..g..sGg.."]
+
+    private static let top = "..HHHHBB.."
+    private static let eyesOpen = [".HWEBBWES.", "HBEEBBEEBS"]
+    private static let eyesClosed = [".HBBBBBBS.", "HBEEBBEEBS"]
+    private static let eyesHappy = [".HEEBBEES.", "HBBBBBBBBS"]
+    private static let mouth = "BpBBmmBBpS"
+    private static let mouthOpen = "BpBBEEBBpS"
+    private static let mouthShut = "BpBBBBBBpS"
+    /// Flat bottom; when celebrating the tongue peeks out of the open mouth.
+    private static let base = ".SSSSSSSS."
+    private static let baseTongue = ".SSSppSSS."
+    private static let feet = ["..F....F..", ".F......F."]
+
+    static func draw(in context: inout GraphicsContext, pixel: CGFloat, frame: CritterFrame) {
+        let face: [String]
+        let sprout: [String]
+        let beat = frame.isStill ? 0 : (frame.tick / 3) % 2
+        switch frame.mood {
+        case .working:
+            face = (frame.isBlinking ? eyesClosed : eyesOpen) + [mouth, base]
+            sprout = sway[beat]
+        case .needsYou:
+            face = eyesOpen + [mouthOpen, base]
+            sprout = perked[frame.isStill ? 0 : min(frame.lift, 1)]
+        case .celebrating:
+            face = eyesHappy + [mouthOpen, baseTongue]
+            sprout = bloom[beat]
+        case .sleeping:
+            face = eyesClosed + [mouthShut, base]
+            sprout = droop
+        }
+        // Standing, the feet touch the bottom row; sitting, the body drops onto it.
+        let art = [top] + face + (frame.isSitting ? [] : [feet[frame.step]])
+        let row = frame.isSitting ? 5 : 4 - frame.lift
+        let flipped = !frame.facingRight
+        PixelArt.draw(art, palette: palette, column: 2, row: row, flipped: flipped, in: &context, pixel: pixel)
+        PixelArt.draw(sprout, palette: palette, column: 2, row: row - 2, flipped: flipped, in: &context, pixel: pixel)
     }
 }

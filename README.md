@@ -1,63 +1,95 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" alt="Isla icon">
+
 # Isla
 
-**A notch for people who work with AI agents.** Isla turns the MacBook notch into a live view of your Claude Code and Codex sessions: who is working, what they're doing right now, and the moment one of them needs you. Plus music with synced lyrics, an animated wallpaper and a lock screen that match, all native and free.
+**Your AI coding agents, living in your MacBook's notch.**
 
-[Español](README.es.md)
+See who's working, get pinged the moment one needs you, and jump back in with one click.<br>
+Free, open source, and everything stays on your Mac.
 
-![Isla open](docs/images/open.png)
+[![Release](https://img.shields.io/github/v/release/Feli2arias/isla?style=flat-square&color=ff7a59)](https://github.com/Feli2arias/isla/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Feli2arias/isla/total?style=flat-square&color=7c6cff)](https://github.com/Feli2arias/isla/releases)
+[![macOS 26+](https://img.shields.io/badge/macOS-26%2B-111?style=flat-square&logo=apple)](#install)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5ed6a8?style=flat-square)](LICENSE)
 
-<p align="center"><img src="docs/images/mascots.gif" width="340" alt="Chispa and Bit, Isla's mascots"></p>
+```bash
+brew install --cask feli2arias/tap/isla
+```
 
-## For agent people
+<img src="docs/images/demo.gif" width="760" alt="Isla in the notch: agents working, one needs you, then it finishes">
 
-- **Who's working.** A little mascot walks next to the notch while an agent works: **Chispa** for Claude Code, **Bit** for Codex.
-- **"Needs you."** When an agent stops on a permission prompt or asks you a question, the notch turns yellow and the mascot waves. No more coming back to find it's been waiting for 20 minutes.
-- **What it's doing now.** Each session shows its current step: *Editing AppState.swift*, *Running npm test*, *Searching the web*…
-- **Jump to it.** Click a session (or the alert) and Isla brings its window to the front: Terminal, Ghostty, iTerm, VS Code, Cursor, T3 Code…
-- **Phone alerts.** Optional push notifications through [ntfy](https://ntfy.sh) (free, no account) when an agent finishes or needs you, by default only while you're away from the Mac.
-- **Stays awake while they work.** The Mac won't idle-sleep while an agent is running. A lid-closed mode keeps it working with the lid shut (asks for your password each time, turns itself off on low battery).
-- **Plan usage.** Claude and Codex 5-hour and weekly limits, with a heads-up at 80% and 95% and when they renew.
+<sub>Works with Claude Code · Codex · Gemini CLI · OpenCode · Cursor CLI · Aider · Amp · Copilot CLI · Goose · Crush · Qwen Code · Droid</sub>
 
-## And it looks good
+[English](README.md) · [Español](README.es.md)
 
-- **Music** from any app, with controls and **synced lyrics**; tap the cover for a big lyrics view.
-- **Themes** that paint everything at once (the Music theme takes the colors of the album art).
-- **Real Liquid Glass** (`NSGlassEffectView`) on the open notch and settings.
-- **Animated wallpaper**: a slow mesh gradient on every screen, paused when hidden or on Low Power.
-- **Lock screen**: the same colors, a clock and a mini player; tap the cover for big lyrics.
-- **Shelf**: drop files on the notch, drag them out or AirDrop them later.
-- Battery of the Mac and AirPods, auto-lock when your iPhone or Watch walks away, and colored borders on the active window.
+</div>
+
+## Why
+
+- You run Claude Code in one tab, Codex in another and Gemini in a third. One of them has been sitting on a permission prompt for 20 minutes.
+- Checking "is it done yet?" means switching windows and losing your focus.
+- Your notch is doing nothing.
+
+Isla turns the notch into a live view of every agent on your Mac. A little pixel mascot walks next to it while they work, waves when one needs you, and celebrates when they're done.
+
+## Meet the crew
+
+<p align="center"><img src="docs/images/mascots.png" width="720" alt="Chispa, Bit and Mochi in every mood: working, needs you, done and sleeping"></p>
+
+**Chispa** follows Claude Code, **Bit** follows Codex and **Mochi** looks after every other agent. Each one has four moods: working, needs you, done and sleeping.
+
+## Features
 
 | | |
 |---|---|
 | ![Needs you](docs/images/needs-you.png) | ![Agent finished](docs/images/finished.png) |
-| ![Lyrics](docs/images/lyrics.png) | ![Lock screen](docs/images/lock.png) |
+| **Needs you.** When an agent stops on a permission prompt or a question, the notch turns yellow and the mascot waves. | **Done.** A quick heads-up when a turn finishes, with the project name. |
+| ![Agents](docs/images/open.png) | ![Lyrics](docs/images/lyrics.png) |
+| **What each one is doing.** *Editing AuthView.swift*, *Running npm test*, *Searching the web*… Click a session to bring its window to the front. | **Music with synced lyrics**, from any app. Tap the cover for a big lyrics view. |
+
+Plus:
+
+- **Phone alerts** through [ntfy](https://ntfy.sh) (free, no account) when an agent finishes or needs you, by default only while you're away from the Mac.
+- **Stays awake while they work.** No idle sleep while an agent is running, and an optional lid-closed mode.
+- **Plan usage** for Claude and Codex (5-hour and weekly), with a heads-up at 80 % and 95 % and when they renew.
+- **Real Liquid Glass**, an animated wallpaper and a matching **lock screen** with a mini player.
+- **Shelf** for files, battery of your Mac and AirPods, and auto-lock when your iPhone walks away.
+
+## Supported agents
+
+| Agent | Working / idle | Current step | Needs you | Plan usage |
+|---|:---:|:---:|:---:|:---:|
+| Claude Code | ✓ | ✓ | ✓ | ✓ |
+| Codex | ✓ | ✓ | ✓ | ✓ |
+| Gemini CLI, OpenCode, Cursor CLI, Aider, Amp, Copilot CLI, Goose, Crush, Qwen Code, Droid | ✓ | | | |
+
+Claude Code and Codex leave local transcripts, so Isla knows exactly what they're doing. The others are followed by their CPU activity. Missing yours? [Open an agent request](https://github.com/Feli2arias/isla/issues/new?title=Agent%20request%3A%20).
 
 ## Install
 
-**Requirements:** macOS 26 (Tahoe) on a Mac with a notch. Without a notch, Isla still sits at the top of the screen.
+**Requirements:** macOS 26 (Tahoe). A notch is nice but optional: without one, Isla sits at the top of the screen.
 
-1. Download `Isla-vX.Y.Z.zip` from [Releases](../../releases/latest) and unzip it.
-2. Move **Isla.app** to Applications.
-3. The first time, **right-click → Open** (Isla is free and not notarized: notarizing needs a paid Apple developer account). If macOS still refuses, run:
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/Isla.app
-   ```
-
-Isla opens with your Mac from then on (you can turn that off in Settings). It speaks English and Spanish; pick one in Settings › General.
-
-### Build from source
+**Homebrew** (recommended, opens without the security warning):
 
 ```bash
-brew install xcodegen
-./scripts/install.sh   # builds Release, installs to /Applications and opens it
+brew install --cask feli2arias/tap/isla
 ```
 
-Tests for the core logic: `swift test --package-path Packages/IslaCore`.
+**Or download** `Isla-vX.Y.Z.zip` from [Releases](https://github.com/Feli2arias/isla/releases/latest), unzip it and move **Isla.app** to Applications.
+
+> [!IMPORTANT]
+> Isla is free and not notarized (that needs a paid Apple developer account). If you downloaded the zip, the first time macOS will block it: open **System Settings → Privacy & Security** and click **Open Anyway**, or run:
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/Isla.app
+> ```
+
+Isla speaks English and Spanish (Settings › General) and opens with your Mac from then on.
 
 ## Privacy
 
-Isla reads your agents' **local** transcripts (`~/.claude`, `~/.codex`) to know what they're doing. Nothing about your code or prompts leaves your Mac. The only network requests are:
+Isla reads your agents' **local** files and the list of running processes. No account, no analytics, and nothing about your code or prompts leaves your Mac. The only network requests are:
 
 | What | Where | What's sent |
 |---|---|---|
@@ -68,20 +100,44 @@ Isla reads your agents' **local** transcripts (`~/.claude`, `~/.codex`) to know 
 
 `Isla --diagnose` prints what Isla can see, with names hidden unless you add `--verbose`.
 
-## Good to know
+## FAQ
 
-- **Private APIs.** The lock-screen overlay and one glass tweak use undocumented macOS APIs. They're checked at runtime and turn themselves off if Apple changes them; you can also disable the lock screen in Settings. This is also why Isla can't be on the App Store.
-- **Agent detection** reads Claude Code's and Codex's transcripts. "Needs you" is a best guess for permission prompts (the transcripts don't record them), tuned to avoid false alarms.
-- Isla is not affiliated with Anthropic or OpenAI. Claude and Codex are trademarks of their owners; Chispa and Bit are Isla's own characters.
+**Does it slow my Mac down?** It checks the process list every 2 to 5 seconds and reads only the end of a transcript. The wallpaper pauses when it's hidden or on Low Power.
 
-## How it's built
+**How does it know an agent needs me?** Claude Code's session registry says so directly. For Codex, Isla spots a tool call that's waiting with no CPU activity. It's tuned to avoid false alarms.
+
+**Why macOS 26 only?** Liquid Glass and a few new SwiftUI APIs.
+
+**Is it on the App Store?** No. The lock-screen overlay and one glass tweak use undocumented macOS APIs. They're checked at runtime and turn themselves off if Apple changes them.
+
+## Build from source
+
+```bash
+brew install xcodegen
+./scripts/install.sh   # builds Release, installs to /Applications and opens it
+swift test --package-path Packages/IslaCore
+```
 
 - `Isla/`: the SwiftUI + AppKit app (a borderless panel above the menu bar).
-- `Packages/IslaCore/`: pure logic with tests (transcript parsing, usage, lyrics timing…).
-- Project generated with XcodeGen (`project.yml`); ad-hoc signed.
-- Music via [mediaremote-adapter](https://github.com/ejbills/mediaremote-adapter) (BSD-3). Inspired by Alcove, Boring Notch, Atoll and CodexBar.
+- `Packages/IslaCore/`: pure logic with tests (agent detection, transcripts, usage, lyrics timing).
+- Adding an agent starts in `Packages/IslaCore/Sources/IslaCore/AgentClassifier.swift`.
 
-Contributions are welcome: open an issue first for anything big.
+Contributions are welcome. Open an issue first for anything big.
+
+## Star history
+
+<a href="https://star-history.com/#Feli2arias/isla&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Feli2arias/isla&type=Date&theme=dark">
+    <img alt="Star history" src="https://api.star-history.com/svg?repos=Feli2arias/isla&type=Date" width="600">
+  </picture>
+</a>
+
+## Credits
+
+Music via [mediaremote-adapter](https://github.com/ejbills/mediaremote-adapter) (BSD-3). Inspired by Boring Notch, Alcove, Atoll and CodexBar.
+
+Isla is not affiliated with Anthropic, OpenAI, Google or any agent's maker. Product names are trademarks of their owners; Chispa, Bit and Mochi are Isla's own characters.
 
 ## License
 

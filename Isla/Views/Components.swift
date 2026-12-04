@@ -4,12 +4,18 @@ import SwiftUI
 enum Palette {
     static let claude = Color(red: 0.91, green: 0.52, blue: 0.36)
     static let codex = Color(red: 0.43, green: 0.66, blue: 1.0)
+    /// Any other coding agent (Mochi's mint).
+    static let other = Color(red: 0.36, green: 0.85, blue: 0.66)
     static let card = Color.white.opacity(0.07)
     static let secondary = Color.white.opacity(0.55)
     static let tertiary = Color.white.opacity(0.35)
 
     static func color(for kind: AgentKind) -> Color {
-        kind == .claude ? claude : codex
+        switch kind {
+        case .claude: claude
+        case .codex: codex
+        default: other
+        }
     }
 }
 
@@ -120,7 +126,7 @@ struct AgentGlyph: View {
     var pulsing = false
 
     var body: some View {
-        Image(systemName: kind == .claude ? "sparkle" : "terminal.fill")
+        Image(systemName: kind == .claude ? "sparkle" : kind == .codex ? "terminal.fill" : "leaf.fill")
             .font(.system(size: size, weight: .bold))
             .foregroundStyle(Palette.color(for: kind))
             .symbolEffect(.pulse, isActive: pulsing)
