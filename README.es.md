@@ -15,7 +15,7 @@ Gratis, open source, y todo queda en tu Mac.
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-5ed6a8?style=flat-square)](LICENSE)
 
 ```bash
-brew install --cask feli2arias/tap/isla
+brew tap feli2arias/tap && brew trust feli2arias/tap && brew install --cask feli2arias/tap/isla
 ```
 
 <img src="docs/images/es/demo.gif" width="760" alt="Isla en el notch: agentes trabajando, uno te necesita y después termina">
@@ -74,8 +74,12 @@ Claude Code y Codex dejan transcripciones locales, así que Isla sabe exactament
 **Homebrew** (recomendado, abre sin el aviso de seguridad):
 
 ```bash
+brew tap feli2arias/tap
+brew trust feli2arias/tap
 brew install --cask feli2arias/tap/isla
 ```
+
+`brew trust` solo hace falta desde Homebrew 7, que pide confirmar los taps de terceros.
 
 **O bajá** `Isla-vX.Y.Z.zip` de [Releases](https://github.com/Feli2arias/isla/releases/latest), descomprimilo y mové **Isla.app** a Aplicaciones.
 
