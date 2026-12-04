@@ -1,0 +1,10 @@
+build/
+DerivedData/
+*.xcodeproj/
+.build/
+.swiftpm/
+.DS_Store
+.claude/
+# Personal, never published: look-alike mascots for this Mac only.
+Isla/Personal/
+INVESTIGACION.md

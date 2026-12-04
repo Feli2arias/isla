@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project Isla.xcodeproj -scheme Isla -configuration Release \
+            -derivedDataPath build/dd CODE_SIGN_IDENTITY=- build | tail -20
+      - name: Package
+        run: |
+          app=build/dd/Build/Products/Release/Isla.app
+          codesign --force --deep --sign - "$app"
+          ditto -c -k --keepParent "$app" "Isla-${GITHUB_REF_NAME}.zip"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            && gh release upload "$GITHUB_REF_NAME" "Isla-${GITHUB_REF_NAME}.zip" --clobber \
+            || gh release create "$GITHUB_REF_NAME" "Isla-${GITHUB_REF_NAME}.zip" --generate-notes

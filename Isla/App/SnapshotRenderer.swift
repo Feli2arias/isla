@@ -1,0 +1,186 @@
+import AppKit
+import IslaCore
+import SwiftUI
+
+/// `Isla --snapshot <folder>` renders every notch state to PNG with sample data.
+/// Used to check the design without touching the real screen.
+@MainActor
+enum SnapshotRenderer {
+    static var isActive = false
+
+    static func run(directory: URL) {
+        isActive = true
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        // A throwaway defaults suite: snapshots must never change the user's real settings.
+        let state = AppState(settings: AppSettings(defaults: UserDefaults(suiteName: "com.feli24a.isla.snapshot") ?? .standard))
+        fillSampleData(state)
+
+        let scenarios: [(String, () -> Void)] = [
+            ("1-cerrado", { state.media.track = nil; state.agents.sessions = [] }),
+            ("2-cerrado-musica", { fillSampleData(state) }),
+            ("3-cerrado-agentes", { state.media.track = nil; fillAgents(state); state.agents.sessions.removeAll { $0.activity == .needsYou } }),
+            ("3c-cerrado-te-necesita", { state.media.track = nil; fillAgents(state) }),
+            ("3b-cerrado-codex", { state.media.track = nil; fillAgents(state); state.agents.sessions = state.agents.sessions.filter { $0.kind == .codex } }),
+            ("4-aviso", {
+                state.notch.toast = Toast(symbol: "checkmark.circle.fill", tint: .green, title: String(localized: "\(AgentKind.claude.displayName) terminó"), detail: "isla", trailing: nil, critter: .claude, mood: .celebrating)
+            }),
+            ("4b-aviso-permiso", {
+                state.notch.toast = Toast(symbol: "hand.raised.fill", tint: .yellow, title: String(localized: "\(AgentKind.claude.displayName) necesita permiso"), detail: "landing", trailing: nil, critter: .claude, mood: .needsYou)
+            }),
+            ("5-abierto", { state.notch.toast = nil; fillSampleData(state); state.notch.isOpen = true }),
+            ("6-estante", { state.notch.tab = .shelf }),
+            ("7-vidrio", { state.notch.tab = .home; state.settings.style = .glass }),
+        ]
+        for (name, configure) in scenarios {
+            configure()
+            write(Canvas().environment(state), to: directory.appending(path: "\(name).png"))
+        }
+        state.settings.style = .black
+        writeHosted(SettingsView().environment(state), size: CGSize(width: 520, height: 720), to: directory.appending(path: "8-ajustes.png"))
+        let themes = VStack(spacing: 0) {
+            ForEach(ThemeID.allCases) { theme in
+                MeshWallpaper(colors: ThemeColors.resolve(theme, artworkAccent: theme == .music ? state.media.accent : nil), phase: 0.3)
+                    .frame(width: 720, height: 160)
+                    .overlay(Text(theme.title).font(.title.bold()).foregroundStyle(.white))
+            }
+        }
+        write(themes, to: directory.appending(path: "9-temas.png"))
+        state.settings.wallpaperEnabled = true
+        for (name, big) in [("10-bloqueo.png", false), ("10b-bloqueo-grande.png", true)] {
+            // Bottom band: what macOS shows under our layer (the desktop still).
+            let lock = ZStack {
+                MeshWallpaper(colors: state.themeColors, phase: MeshBackdrop.phase(at: Date()))
+                LockScreenView(screenSize: CGSize(width: 1512, height: 982), startExpanded: big).environment(state)
+            }
+            .frame(width: 1512, height: 982)
+            write(lock, to: directory.appending(path: name))
+        }
+        state.settings.style = .black
+        state.notch.isOpen = true
+        state.notch.tab = .home
+        state.notch.musicFocus = true
+        write(Canvas().environment(state), to: directory.appending(path: "11-musica-grande.png"))
+        writeHosted(WelcomeView(onDone: {}).environment(state), size: CGSize(width: 560, height: 680), to: directory.appending(path: "12-bienvenida.png"))
+        writeMascots(to: directory)
+    }
+
+    private static let moods: [(CritterMood, String)] = [
+        (.working, "working"), (.needsYou, "needsYou"), (.celebrating, "celebrating"), (.sleeping, "sleeping"),
+    ]
+
+    /// Every mascot in every mood, big and frame by frame, plus one sheet with them all.
+    private static func writeMascots(to directory: URL) {
+        for kind in AgentKind.allCases {
+            for (mood, name) in moods {
+                write(mascotStrip(kind: kind, mood: mood), to: directory.appending(path: "20-mascota-\(kind.rawValue)-\(name).png"))
+            }
+        }
+        let sheet = VStack(alignment: .leading, spacing: 12) {
+            ForEach(AgentKind.allCases, id: \.self) { kind in
+                ForEach(moods, id: \.1) { mood, name in
+                    HStack(spacing: 16) {
+                        Text(verbatim: "\(kind.displayName)\n\(name)").font(.system(size: 13, weight: .medium)).foregroundStyle(.white).frame(width: 90, alignment: .leading)
+                        mascotStrip(kind: kind, mood: mood, pixel: 6)
+                        // Actual size, as in the notch.
+                        AgentCritter(kind: kind, mood: mood, travel: 0, pixel: 1.8, fixedTick: 1)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(.black)
+        write(sheet, to: directory.appending(path: "20-mascotas.png"))
+    }
+
+    private static func mascotStrip(kind: AgentKind, mood: CritterMood, pixel: CGFloat = 10) -> some View {
+        HStack(spacing: pixel * 2) {
+            ForEach(0..<8, id: \.self) { tick in
+                AgentCritter(kind: kind, mood: mood, travel: 0, pixel: pixel, fixedTick: tick)
+                    .overlay(Rectangle().stroke(.white.opacity(0.12), lineWidth: 1))
+            }
+        }
+        .padding(pixel)
+        .background(.black)
+    }
+
+    private static func write(_ view: some View, to url: URL) {
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        guard let image = renderer.cgImage else { return }
+        let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        try? data?.write(to: url)
+    }
+
+    /// Forms are AppKit-backed and come out blank through ImageRenderer, so these are drawn in a real (off-screen) window.
+    private static func writeHosted(_ view: some View, size: CGSize, to url: URL) {
+        let window = NSWindow(contentRect: CGRect(origin: CGPoint(x: -10_000, y: -10_000), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(white: 0.12, alpha: 1)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height).background(Color(white: 0.12)))
+        window.contentView = host
+        window.orderFrontRegardless()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        host.layoutSubtreeIfNeeded()
+        if let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
+        }
+        window.orderOut(nil)
+    }
+
+    private static func fillSampleData(_ state: AppState) {
+        state.notch.notchSize = CGSize(width: 186, height: 32)
+        state.media.track = NowPlaying(title: "Tu canción favorita", artist: "Artista", album: "Álbum", appName: "Spotify", duration: 214, elapsed: 83, anchor: Date(), isPlaying: true)
+        state.media.artwork = sampleArtwork()
+        state.media.accent = Color(hue: 0.92, saturation: 0.6, brightness: 1)
+        state.lyrics.lines = [
+            LyricLine(time: 0, text: "La línea que ya pasó"),
+            LyricLine(time: 40, text: "Otra que quedó atrás"),
+            LyricLine(time: 80, text: "Esta es la línea que suena ahora"),
+            LyricLine(time: 100, text: "Y esta es la que viene"),
+            LyricLine(time: 120, text: "Después esta otra"),
+        ]
+        state.battery.hasBattery = true
+        state.battery.percent = 82
+        state.battery.accessories = [Accessory(name: "AirPods Max", percent: 56, isCharging: false)]
+        state.usage.claude = .loaded(ProviderUsage(windows: [
+            UsageWindow(label: UsageWindow.label(forMinutes: 300), usedPercent: 62, resetsAt: Date().addingTimeInterval(7_800)),
+            UsageWindow(label: UsageWindow.label(forMinutes: 10_080), usedPercent: 34, resetsAt: Date().addingTimeInterval(300_000)),
+        ], plan: "max"))
+        state.usage.codex = .loaded(ProviderUsage(windows: [
+            UsageWindow(label: UsageWindow.label(forMinutes: 300), usedPercent: 18, resetsAt: Date().addingTimeInterval(3_600)),
+            UsageWindow(label: UsageWindow.label(forMinutes: 10_080), usedPercent: 47, resetsAt: Date().addingTimeInterval(400_000)),
+        ], plan: "plus"))
+        state.shelf.items = ["/Applications/Safari.app", "/System/Library/CoreServices/Finder.app", "/etc/hosts"].map { ShelfItem(url: URL(fileURLWithPath: $0)) }
+        fillAgents(state)
+    }
+
+    private static func fillAgents(_ state: AppState) {
+        state.agents.sessions = [
+            AgentSession(id: 4, kind: .claude, project: "landing", title: "Formulario de contacto", startedAt: Date().addingTimeInterval(-300), isBackgroundServer: false, activity: .needsYou, action: AgentAction(kind: .running, detail: "npm run deploy")),
+            AgentSession(id: 1, kind: .claude, project: "isla", startedAt: Date().addingTimeInterval(-720), isBackgroundServer: false, activity: .working, action: AgentAction(kind: .editing, detail: "AppState.swift")),
+            AgentSession(id: 2, kind: .codex, project: "api", startedAt: Date().addingTimeInterval(-3_900), isBackgroundServer: false, activity: .working, action: AgentAction(kind: .running, detail: "swift test")),
+            AgentSession(id: 3, kind: .claude, project: "portfolio", startedAt: Date().addingTimeInterval(-60), isBackgroundServer: false, activity: .idle),
+        ]
+    }
+
+    private static func sampleArtwork() -> NSImage {
+        NSImage(size: NSSize(width: 200, height: 200), flipped: false) { rect in
+            NSGradient(colors: [.systemPink, .systemPurple, .systemOrange])?.draw(in: rect, angle: 45)
+            return true
+        }
+    }
+}
+
+/// A slice of desktop with the notch on top, so the snapshot shows context.
+private struct Canvas: View {
+    var body: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(colors: [Color(red: 0.16, green: 0.2, blue: 0.38), Color(red: 0.45, green: 0.3, blue: 0.5)], startPoint: .top, endPoint: .bottom)
+            Rectangle().fill(.black.opacity(0.25)).frame(height: 32)
+            NotchRootView()
+        }
+        .frame(width: 860, height: 300)
+    }
+}

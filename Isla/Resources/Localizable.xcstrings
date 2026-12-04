@@ -1,0 +1,1971 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "\"Te necesita\" es cuando Claude Code o Codex frenan para pedir permiso o hacerte una pregunta. Tocá el aviso o la sesión para ir a su ventana." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"Needs you\" means Claude Code or Codex stopped to ask for permission or ask you something. Click the alert or the session to jump to its window."
+          }
+        }
+      }
+    },
+    "%@ necesita permiso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ needs permission"
+          }
+        }
+      }
+    },
+    "%@ se renovó" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ reset"
+          }
+        }
+      }
+    },
+    "%@ terminó" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finished"
+          }
+        }
+      }
+    },
+    "%@ tiene una pregunta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has a question"
+          }
+        }
+      }
+    },
+    "%@: usaste el %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld%% used"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: usaste el %2$lld%%"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld agentes trabajando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld agents working"
+          }
+        }
+      }
+    },
+    "%lld d %lld h" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld d %2$lld h"
+          }
+        }
+      }
+    },
+    "%lld dBm" : {
+      "shouldTranslate" : false
+    },
+    "%lld de 20" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of 20"
+          }
+        }
+      }
+    },
+    "%lld h" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        }
+      }
+    },
+    "%lld h %lld min" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld te necesitan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld need you"
+          }
+        }
+      }
+    },
+    "%lld trabajando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld working"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+      "shouldTranslate" : false
+    },
+    "1 agente trabajando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 agent working"
+          }
+        }
+      }
+    },
+    "1 te necesita" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 needs you"
+          }
+        }
+      }
+    },
+    "1 trabajando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 working"
+          }
+        }
+      }
+    },
+    "1. Instalá la app gratis **ntfy** en tu celular." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Install the free **ntfy** app on your phone."
+          }
+        }
+      }
+    },
+    "2. Escaneá el código o suscribite a este tema:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Scan the code or subscribe to this topic:"
+          }
+        }
+      }
+    },
+    "5 h" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 h"
+          }
+        }
+      }
+    },
+    "A unos metros" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few meters away"
+          }
+        }
+      }
+    },
+    "Abrir Isla al iniciar la Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Isla at login"
+          }
+        }
+      }
+    },
+    "Abrir al pasar el mouse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open on hover"
+          }
+        }
+      }
+    },
+    "Abrí Claude Code para renovar la sesión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Claude Code to renew the session"
+          }
+        }
+      }
+    },
+    "Acercá tu iPhone a la Mac…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring your iPhone close to the Mac…"
+          }
+        }
+      }
+    },
+    "Actualizar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        }
+      }
+    },
+    "Actualizar uso de Claude y Codex" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh Claude and Codex usage"
+          }
+        }
+      }
+    },
+    "Agentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents"
+          }
+        }
+      }
+    },
+    "Agrandar con la letra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand with lyrics"
+          }
+        }
+      }
+    },
+    "Ahora" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        }
+      }
+    },
+    "AirDrop" : {
+      "shouldTranslate" : false
+    },
+    "Ajustes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Ajustes de Isla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isla Settings"
+          }
+        }
+      }
+    },
+    "Ajustes…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        }
+      }
+    },
+    "Al conectar auriculares" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When headphones connect"
+          }
+        }
+      }
+    },
+    "Al enchufar el cargador" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the charger is plugged in"
+          }
+        }
+      }
+    },
+    "Apenas me alejo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As soon as I step away"
+          }
+        }
+      }
+    },
+    "Así te van a llegar los avisos de tus agentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is how your agent alerts will look."
+          }
+        }
+      }
+    },
+    "Atardecer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunset"
+          }
+        }
+      }
+    },
+    "Aurora" : {
+      "shouldTranslate" : false
+    },
+    "Auto-bloqueo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-lock"
+          }
+        }
+      }
+    },
+    "Automático" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "Avisar cerca del límite de uso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert near the usage limit"
+          }
+        }
+      }
+    },
+    "Avisar cuando un agente te necesita" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert when an agent needs you"
+          }
+        }
+      }
+    },
+    "Avisar cuando un agente termina" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert when an agent finishes"
+          }
+        }
+      }
+    },
+    "Avisarme al celular" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send alerts to my phone"
+          }
+        }
+      }
+    },
+    "Avisos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts"
+          }
+        }
+      }
+    },
+    "Batería al %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battery at %lld%%"
+          }
+        }
+      }
+    },
+    "Batería baja: la Mac ya puede dormir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low battery: your Mac can sleep again"
+          }
+        }
+      }
+    },
+    "Bienvenida a Isla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to Isla"
+          }
+        }
+      }
+    },
+    "Bloquear" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
+          }
+        }
+      }
+    },
+    "Bloquear ahora" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock now"
+          }
+        }
+      }
+    },
+    "Bloquear cuando me alejo con el iPhone o el Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock when I walk away with my iPhone or Watch"
+          }
+        }
+      }
+    },
+    "Bloqueo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
+          }
+        }
+      }
+    },
+    "Bluetooth apagado o sin permiso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth is off or not allowed"
+          }
+        }
+      }
+    },
+    "Borde de color en la ventana activa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color border on the active window"
+          }
+        }
+      }
+    },
+    "Bordes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borders"
+          }
+        }
+      }
+    },
+    "Buscando %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching %@"
+          }
+        }
+      }
+    },
+    "Buscando en el código" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching the code"
+          }
+        }
+      }
+    },
+    "Buscando en la web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching the web"
+          }
+        }
+      }
+    },
+    "Buscando la letra…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for lyrics…"
+          }
+        }
+      }
+    },
+    "Buscando…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching…"
+          }
+        }
+      }
+    },
+    "Cambiar…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change…"
+          }
+        }
+      }
+    },
+    "Cancelar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Cargando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charging"
+          }
+        }
+      }
+    },
+    "Celular" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone"
+          }
+        }
+      }
+    },
+    "Cerca" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Near"
+          }
+        }
+      }
+    },
+    "Claude Code y Codex: si trabajan, qué hacen y cuándo te necesitan. Tocá uno para ir a su ventana." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code and Codex: whether they're working, what they're doing and when they need you. Click one to jump to its window."
+          }
+        }
+      }
+    },
+    "Codex no está instalado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex isn't installed"
+          }
+        }
+      }
+    },
+    "Codex se cerró sin responder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex quit without answering"
+          }
+        }
+      }
+    },
+    "Codex tardó demasiado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex took too long"
+          }
+        }
+      }
+    },
+    "Con sonido" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With sound"
+          }
+        }
+      }
+    },
+    "Conectados" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        }
+      }
+    },
+    "Copiar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "Corriendo %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running %@"
+          }
+        }
+      }
+    },
+    "Corriendo un comando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running a command"
+          }
+        }
+      }
+    },
+    "Crear un tema nuevo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a new topic"
+          }
+        }
+      }
+    },
+    "Cuando salgo del cuarto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When I leave the room"
+          }
+        }
+      }
+    },
+    "Desde tu Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your Mac"
+          }
+        }
+      }
+    },
+    "Despierta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Awake"
+          }
+        }
+      }
+    },
+    "Dispositivo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        }
+      }
+    },
+    "Editando %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editing %@"
+          }
+        }
+      }
+    },
+    "Editando archivos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editing files"
+          }
+        }
+      }
+    },
+    "El fondo se pausa solo cuando no se ve. La pantalla bloqueada usa una foto del fondo con los mismos colores. Al apagarlo vuelve tu fondo de antes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wallpaper pauses itself when it's hidden. The lock screen uses a still of it with the same colors. Turn it off to get your old wallpaper back."
+          }
+        }
+      }
+    },
+    "El tema pinta el notch, el fondo animado, la pantalla bloqueada y los bordes. «Música» cambia de color con cada canción." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The theme colors the notch, the animated wallpaper, the lock screen and the borders. “Music” changes color with every song."
+          }
+        }
+      }
+    },
+    "El uso de Claude se lee con la sesión de Claude Code de esta Mac; el de Codex, preguntándole a Codex. Nada sale de tu Mac salvo esas consultas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude usage is read with this Mac's Claude Code session; Codex usage, by asking Codex. Nothing leaves your Mac except those requests."
+          }
+        }
+      }
+    },
+    "Elegir…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        }
+      }
+    },
+    "Empezar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "En la web: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the web: %@"
+          }
+        }
+      }
+    },
+    "Enviado ✓" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent ✓"
+          }
+        }
+      }
+    },
+    "Enviar una prueba" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send a test"
+          }
+        }
+      }
+    },
+    "Error %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error %lld"
+          }
+        }
+      }
+    },
+    "Error desconocido" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown error"
+          }
+        }
+      }
+    },
+    "Estante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf"
+          }
+        }
+      }
+    },
+    "Estilo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style"
+          }
+        }
+      }
+    },
+    "Falta Homebrew para instalar los bordes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew is needed to install borders"
+          }
+        }
+      }
+    },
+    "Fondo animado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live wallpaper"
+          }
+        }
+      }
+    },
+    "Fondo animado con los colores del tema, también en la pantalla bloqueada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An animated wallpaper in your theme's colors, on the lock screen too."
+          }
+        }
+      }
+    },
+    "Fondo de pantalla animado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animated wallpaper"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        }
+      }
+    },
+    "Grafito" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "Idioma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Imagen %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image %@"
+          }
+        }
+      }
+    },
+    "Incluir el nombre del proyecto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include the project name"
+          }
+        }
+      }
+    },
+    "Inicio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "Iniciá sesión en Claude Code" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Claude Code"
+          }
+        }
+      }
+    },
+    "Instalando los bordes…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing borders…"
+          }
+        }
+      }
+    },
+    "Ir a esta parte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump to this part"
+          }
+        }
+      }
+    },
+    "Ir a la ventana de este agente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to this agent's window"
+          }
+        }
+      }
+    },
+    "Isla" : {
+      "shouldTranslate" : false
+    },
+    "Isla funciona" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isla works"
+          }
+        }
+      }
+    },
+    "Isla lee los archivos locales de tus agentes. Solo sale a internet para las letras, tu uso del plan y los avisos al celular si los activás." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isla reads your agents' local files. It only goes online for lyrics, your plan usage and phone alerts if you turn them on."
+          }
+        }
+      }
+    },
+    "La Mac no se va a dormir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Mac won't sleep"
+          }
+        }
+      }
+    },
+    "La canción que suena, con controles y letra sincronizada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's playing, with controls and synced lyrics."
+          }
+        }
+      }
+    },
+    "Lanzó un subagente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Started a subagent"
+          }
+        }
+      }
+    },
+    "Las letras vienen de lrclib.net: se envía solo el nombre del tema, el artista y el álbum." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics come from lrclib.net: only the song title, artist and album are sent."
+          }
+        }
+      }
+    },
+    "Lejos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Away"
+          }
+        }
+      }
+    },
+    "Letras sincronizadas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced lyrics"
+          }
+        }
+      }
+    },
+    "Leyendo %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading %@"
+          }
+        }
+      }
+    },
+    "Leyendo archivos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading files"
+          }
+        }
+      }
+    },
+    "Los avisos pasan por ntfy.sh. Cualquiera que sepa el nombre del tema podría leerlos, por eso es largo y al azar, y por defecto no incluye el nombre del proyecto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts go through ntfy.sh. Anyone who knows the topic name could read them, so it's long and random, and by default it leaves out the project name."
+          }
+        }
+      }
+    },
+    "Límite de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ limit"
+          }
+        }
+      }
+    },
+    "Límite de %@: podés seguir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ limit: you're good to go"
+          }
+        }
+      }
+    },
+    "Mantener la Mac despierta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the Mac awake"
+          }
+        }
+      }
+    },
+    "Mantener la Mac despierta mientras trabajan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the Mac awake while they work"
+          }
+        }
+      }
+    },
+    "Menta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint"
+          }
+        }
+      }
+    },
+    "Mostrar agentes en el notch cerrado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show agents in the closed notch"
+          }
+        }
+      }
+    },
+    "Mostrar agentes trabajando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show working agents"
+          }
+        }
+      }
+    },
+    "Mostrar la música que suena" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show what's playing"
+          }
+        }
+      }
+    },
+    "Muchas consultas, reintento luego" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests, retrying later"
+          }
+        }
+      }
+    },
+    "Música" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music"
+          }
+        }
+      }
+    },
+    "Música con letra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music with lyrics"
+          }
+        }
+      }
+    },
+    "Música en la pantalla bloqueada" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music on the lock screen"
+          }
+        }
+      }
+    },
+    "Música y batería en la pantalla bloqueada" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music and battery on the lock screen"
+          }
+        }
+      }
+    },
+    "Nada sonando.\nDale play en cualquier app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing playing.\nHit play in any app."
+          }
+        }
+      }
+    },
+    "Negro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black"
+          }
+        }
+      }
+    },
+    "Ningún agente corriendo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No agents running"
+          }
+        }
+      }
+    },
+    "No pude abrir Codex" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open Codex"
+          }
+        }
+      }
+    },
+    "No se pudo cambiar: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't change it: %@"
+          }
+        }
+      }
+    },
+    "No se pudo instalar JankyBorders" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't install JankyBorders"
+          }
+        }
+      }
+    },
+    "Notch abierto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open notch"
+          }
+        }
+      }
+    },
+    "Notch cerrado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed notch"
+          }
+        }
+      }
+    },
+    "Océano" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocean"
+          }
+        }
+      }
+    },
+    "Para desbloquear sin escribir la clave, activá «Usar Apple Watch para desbloquear» en Ajustes del Sistema › Touch ID y contraseña. Face ID no existe en la Mac." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To unlock without typing your password, turn on “Use Apple Watch to unlock” in System Settings › Touch ID & Password. Macs don't have Face ID."
+          }
+        }
+      }
+    },
+    "Pasá el mouse por el notch para abrirla. Los ajustes están en el engranaje." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hover over the notch to open it. Settings live behind the gear."
+          }
+        }
+      }
+    },
+    "Pensando…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking…"
+          }
+        }
+      }
+    },
+    "Planificando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planning"
+          }
+        }
+      }
+    },
+    "Podés cerrar la tapa: la Mac sigue trabajando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can close the lid: your Mac keeps working"
+          }
+        }
+      }
+    },
+    "Podés cerrarla: sigo trabajando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close it, I'll keep working"
+          }
+        }
+      }
+    },
+    "Que se mueva" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animate it"
+          }
+        }
+      }
+    },
+    "Quedan a mano hasta que los saques. Arrastralos a cualquier app o mandalos por AirDrop." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They stay handy until you remove them. Drag them into any app or send them with AirDrop."
+          }
+        }
+      }
+    },
+    "Quedó de la tapa cerrada: tocá la laptop para arreglarlo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left over from lid mode: click the laptop to fix it"
+          }
+        }
+      }
+    },
+    "Reiniciar Isla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart Isla"
+          }
+        }
+      }
+    },
+    "Respuesta inesperada" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected response"
+          }
+        }
+      }
+    },
+    "Salir de Isla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Isla"
+          }
+        }
+      }
+    },
+    "Se bloquea" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locks"
+          }
+        }
+      }
+    },
+    "Se renueva en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resets in %@"
+          }
+        }
+      }
+    },
+    "Seguir trabajando con la tapa cerrada" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep working with the lid closed"
+          }
+        }
+      }
+    },
+    "Semana" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week"
+          }
+        }
+      }
+    },
+    "Sin conexión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        }
+      }
+    },
+    "Solo cuando no estoy en la Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only when I'm away from the Mac"
+          }
+        }
+      }
+    },
+    "Soltá archivos acá" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop files here"
+          }
+        }
+      }
+    },
+    "Subagente: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subagent: %@"
+          }
+        }
+      }
+    },
+    "Tapa cerrada" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lid closed"
+          }
+        }
+      }
+    },
+    "Tapa cerrada apagado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lid mode off"
+          }
+        }
+      }
+    },
+    "Te hace una pregunta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has a question for you"
+          }
+        }
+      }
+    },
+    "Te pide la clave cada vez que lo prendés. Se apaga solo si cerrás Isla o si la batería baja del %lld%% sin cargador." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for your password each time you turn it on. Turns itself off if you quit Isla or the battery drops below %lld%% unplugged."
+          }
+        }
+      }
+    },
+    "Textura del vidrio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass texture"
+          }
+        }
+      }
+    },
+    "Teñir el vidrio con el tema" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tint the glass with the theme"
+          }
+        }
+      }
+    },
+    "Todo queda en tu Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything stays on your Mac"
+          }
+        }
+      }
+    },
+    "Toma los colores de la portada que suena" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes its colors from the current album art"
+          }
+        }
+      }
+    },
+    "Tu Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Mac"
+          }
+        }
+      }
+    },
+    "Tu Mac más linda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A prettier Mac"
+          }
+        }
+      }
+    },
+    "Tu Mac no puede dormir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Mac can't sleep"
+          }
+        }
+      }
+    },
+    "Tu cuenta no informa el uso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account doesn't report usage"
+          }
+        }
+      }
+    },
+    "Tu notch, para quien trabaja con agentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notch, built for working with agents."
+          }
+        }
+      }
+    },
+    "Tus agentes, a la vista" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your agents, at a glance"
+          }
+        }
+      }
+    },
+    "Usando %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using %@"
+          }
+        }
+      }
+    },
+    "Usando una herramienta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using a tool"
+          }
+        }
+      }
+    },
+    "Uso" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage"
+          }
+        }
+      }
+    },
+    "Vaciar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "Ver el notch abierto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview the open notch"
+          }
+        }
+      }
+    },
+    "Ver en grande con la letra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View large with lyrics"
+          }
+        }
+      }
+    },
+    "Vibración del trackpad al abrir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad haptics on open"
+          }
+        }
+      }
+    },
+    "Vidrio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass"
+          }
+        }
+      }
+    },
+    "Vidrio transparente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear glass"
+          }
+        }
+      }
+    },
+    "Volver" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "ahora" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "now"
+          }
+        }
+      }
+    },
+    "en espera · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "idle · %@"
+          }
+        }
+      }
+    },
+    "necesita tu permiso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "needs your permission"
+          }
+        }
+      }
+    },
+    "recién" : {
+      "comment" : "IslaCore (Swift package): kept by hand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "just now"
+          }
+        }
+      }
+    },
+    "tiene una pregunta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "has a question"
+          }
+        }
+      }
+    },
+    "trabajando · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "working · %@"
+          }
+        }
+      }
+    },
+    "y %lld más" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        }
+      }
+    },
+    "yyyy-MM-dd 'a las' HH.mm.ss" : {
+      "comment" : "Date format for pasted image file names",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yyyy-MM-dd 'at' HH.mm.ss"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Bluetooth permission prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isla uses Bluetooth to tell when your iPhone or Apple Watch is nearby, so it can lock your Mac when you walk away."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isla usa Bluetooth para saber si tu iPhone o Apple Watch está cerca y bloquear la Mac cuando te alejás."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
