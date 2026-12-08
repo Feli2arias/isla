@@ -8,6 +8,34 @@ import SwiftUI
 enum SnapshotRenderer {
     static var isActive = false
 
+    /// Empties an output folder of earlier renders (PNG frames, in subfolders too). Refuses, and
+    /// says so, when the folder holds anything else, so a mistyped path like `~` is never wiped.
+    static func prepareOutput(_ directory: URL) -> Bool {
+        let fileManager = FileManager.default
+        let renderTypes: Set<String> = ["png", "json", "txt"]
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey]
+        let items = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys)) ?? []
+        var foreign = false
+        if let walker = fileManager.enumerator(at: directory, includingPropertiesForKeys: keys) {
+            for case let item as URL in walker {
+                let values = try? item.resourceValues(forKeys: Set(keys))
+                if values?.isDirectory == true, values?.isSymbolicLink != true { continue }
+                if item.lastPathComponent == ".DS_Store" { continue }
+                if values?.isRegularFile != true || !renderTypes.contains(item.pathExtension.lowercased()) {
+                    foreign = true
+                    break
+                }
+            }
+        }
+        guard !foreign else {
+            FileHandle.standardError.write(Data("Isla: \(directory.path) has other files in it; use an empty or new folder.\n".utf8))
+            return false
+        }
+        items.forEach { try? fileManager.removeItem(at: $0) }
+        try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        return true
+    }
+
     static func run(directory: URL) {
         isActive = true
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -61,6 +89,7 @@ enum SnapshotRenderer {
         state.notch.musicFocus = true
         write(SnapshotCanvas().environment(state), to: directory.appending(path: "11-musica-grande.png"))
         writeHosted(WelcomeView(onDone: {}).environment(state), size: CGSize(width: 560, height: 680), to: directory.appending(path: "12-bienvenida.png"))
+        writeApprovals(state: state, to: directory)
         writeMascots(to: directory)
         writeCrew(to: directory.appending(path: "crew.png"))
         writeSocialCard(state: state, to: directory.appending(path: "social.png"))
@@ -142,7 +171,7 @@ enum SnapshotRenderer {
         let en = isEnglish
         state.media.track = NowPlaying(title: en ? "Your favorite song" : "Tu canción favorita", artist: en ? "Artist" : "Artista", album: en ? "Album" : "Álbum", appName: "Spotify", duration: 214, elapsed: 83, anchor: Date(), isPlaying: true)
         state.media.artwork = sampleArtwork()
-        state.media.accent = Color(hue: 0.92, saturation: 0.6, brightness: 1)
+        state.media.accent = Color(red: 0.95, green: 0.55, blue: 0.36)
         state.lyrics.lines = [
             LyricLine(time: 0, text: en ? "The line that already played" : "La línea que ya pasó"),
             LyricLine(time: 40, text: en ? "Another one left behind" : "Otra que quedó atrás"),
@@ -176,7 +205,12 @@ enum SnapshotRenderer {
 
     private static func sampleArtwork() -> NSImage {
         NSImage(size: NSSize(width: 200, height: 200), flipped: false) { rect in
-            NSGradient(colors: [.systemPink, .systemPurple, .systemOrange])?.draw(in: rect, angle: 45)
+            // A warm dusk, like the launch film's sample cover.
+            NSGradient(colors: [
+                NSColor(srgbRed: 0.98, green: 0.78, blue: 0.45, alpha: 1),
+                NSColor(srgbRed: 0.91, green: 0.45, blue: 0.3, alpha: 1),
+                NSColor(srgbRed: 0.25, green: 0.12, blue: 0.1, alpha: 1),
+            ])?.draw(in: rect, angle: -90)
             return true
         }
     }
@@ -186,7 +220,7 @@ enum SnapshotRenderer {
 struct SnapshotCanvas: View {
     var body: some View {
         ZStack(alignment: .top) {
-            LinearGradient(colors: [Color(red: 0.16, green: 0.2, blue: 0.38), Color(red: 0.45, green: 0.3, blue: 0.5)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Color(red: 0.17, green: 0.15, blue: 0.14), Color(red: 0.36, green: 0.22, blue: 0.17)], startPoint: .top, endPoint: .bottom)
             Rectangle().fill(.black.opacity(0.25)).frame(height: 32)
             NotchRootView()
         }

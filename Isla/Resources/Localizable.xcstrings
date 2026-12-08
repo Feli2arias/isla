@@ -1,12 +1,12 @@
 {
   "sourceLanguage" : "es",
   "strings" : {
-    "\"Te necesita\" es cuando Claude Code o Codex frenan para pedir permiso o hacerte una pregunta. Tocá el aviso o la sesión para ir a su ventana." : {
+    "\"Te necesita\" es cuando un agente frena para pedir permiso o hacerte una pregunta. Tocá el aviso o la sesión para ir a su pestaña. En tmux, WezTerm y kitty eso funciona siempre; en iTerm, Terminal y Ghostty macOS te pide permiso una vez para que Isla los controle." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Needs you\" means Claude Code or Codex stopped to ask for permission or ask you something. Click the alert or the session to jump to its window."
+            "value" : "\"Needs you\" means an agent stopped to ask for permission or a question. Tap the alert or the session to go to its tab. In tmux, WezTerm and kitty that always works; for iTerm, Terminal and Ghostty macOS asks once to let Isla control them."
           }
         }
       }
@@ -21,6 +21,52 @@
         }
       }
     },
+    "%@ quiere correr un comando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wants to run a command"
+          }
+        }
+      }
+    },
+    "%@ quiere crear un archivo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wants to create a file"
+          }
+        }
+      }
+    },
+    "%@ quiere editar un archivo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wants to edit a file"
+          }
+        }
+      }
+    },
+    "%@ quiere usar %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wants to use %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ quiere usar %2$@"
+          }
+        }
+      }
+    },
     "%@ se renovó" : {
       "localizations" : {
         "en" : {
@@ -31,12 +77,32 @@
         }
       }
     },
+    "%@ te hace una pregunta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has a question for you"
+          }
+        }
+      }
+    },
     "%@ terminó" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ finished"
+          }
+        }
+      }
+    },
+    "%@ tiene un plan listo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has a plan ready"
           }
         }
       }
@@ -389,6 +455,46 @@
         }
       }
     },
+    "Aprobar permisos y responder preguntas desde el notch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve permissions and answer questions from the notch"
+          }
+        }
+      }
+    },
+    "Aprobar plan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve plan"
+          }
+        }
+      }
+    },
+    "Aprobar y aceptar ediciones" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve and accept edits"
+          }
+        }
+      }
+    },
+    "Aprueba el plan y deja que edite archivos sin preguntar en esta sesión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approves the plan and lets it edit files without asking for this session"
+          }
+        }
+      }
+    },
     "Así te van a llegar los avisos de tus agentes." : {
       "localizations" : {
         "en" : {
@@ -478,6 +584,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alerts"
+          }
+        }
+      }
+    },
+    "Avisos exactos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact alerts"
+          }
+        }
+      }
+    },
+    "Avisos exactos y aprobar desde el notch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact alerts and approvals from the notch"
           }
         }
       }
@@ -732,12 +858,62 @@
         }
       }
     },
+    "Conectado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        }
+      }
+    },
+    "Conectado · aprobás desde el notch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected · approve from the notch"
+          }
+        }
+      }
+    },
+    "Conectado, con una versión vieja" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected, outdated version"
+          }
+        }
+      }
+    },
     "Conectados" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connected"
+          }
+        }
+      }
+    },
+    "Conectar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        }
+      }
+    },
+    "Conectar agentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect agents"
           }
         }
       }
@@ -788,6 +964,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When I leave the room"
+          }
+        }
+      }
+    },
+    "Denegar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deny"
+          }
+        }
+      }
+    },
+    "Desconectar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
           }
         }
       }
@@ -944,6 +1140,16 @@
         }
       }
     },
+    "Es muy largo para mostrarlo entero" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too long to show in full"
+          }
+        }
+      }
+    },
     "Estante" : {
       "localizations" : {
         "en" : {
@@ -1094,6 +1300,16 @@
         }
       }
     },
+    "Ir a la pestaña exacta en iTerm, Terminal y Ghostty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump to the exact tab in iTerm, Terminal and Ghostty"
+          }
+        }
+      }
+    },
     "Ir a la ventana de este agente" : {
       "localizations" : {
         "en" : {
@@ -1106,6 +1322,16 @@
     },
     "Isla" : {
       "shouldTranslate" : false
+    },
+    "Isla agrega una línea a la configuración de cada agente para que te avise al instante y puedas aprobar sin ir a la terminal. Guarda una copia de seguridad antes y no toca tus otros hooks. Si Isla está cerrada, los agentes funcionan igual que siempre. En Codex, abrí /hooks una vez y aprobá los de Isla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isla adds a line to each agent's settings so it can tell you the moment something happens and let you approve without going to the terminal. It backs up the file first and never touches your other hooks. If Isla is closed, your agents work exactly as before. In Codex, open /hooks once and trust Isla's hooks."
+          }
+        }
+      }
     },
     "Isla funciona" : {
       "localizations" : {
@@ -1377,12 +1603,42 @@
         }
       }
     },
+    "No instalado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not installed"
+          }
+        }
+      }
+    },
+    "No lo encontré en esta Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found on this Mac"
+          }
+        }
+      }
+    },
     "No pude abrir Codex" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't open Codex"
+          }
+        }
+      }
+    },
+    "No pude modificar la configuración de %@. No toqué nada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't change %@'s settings. Nothing was modified."
           }
         }
       }
@@ -1403,6 +1659,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't install JankyBorders"
+          }
+        }
+      }
+    },
+    "No vuelve a preguntar por %@ hasta que cierres la sesión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Won't ask again for %@ until the session ends"
+          }
+        }
+      }
+    },
+    "No vuelve a preguntar por cambios en esta carpeta hasta que cierres la sesión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Won't ask again about changes in this folder until the session ends"
+          }
+        }
+      }
+    },
+    "No vuelve a preguntar por este mismo comando hasta que cierres la sesión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Won't ask again for this exact command until the session ends"
           }
         }
       }
@@ -1463,6 +1749,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thinking…"
+          }
+        }
+      }
+    },
+    "Permitir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
           }
         }
       }
@@ -1537,12 +1833,52 @@
         }
       }
     },
+    "Responder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer"
+          }
+        }
+      }
+    },
+    "Responder en la terminal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer in the terminal"
+          }
+        }
+      }
+    },
     "Respuesta inesperada" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unexpected response"
+          }
+        }
+      }
+    },
+    "Revisar en la terminal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review in the terminal"
+          }
+        }
+      }
+    },
+    "Revisá el plan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review the plan"
           }
         }
       }
@@ -1577,6 +1913,16 @@
         }
       }
     },
+    "Seguir planeando" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep planning"
+          }
+        }
+      }
+    },
     "Seguir trabajando con la tapa cerrada" : {
       "localizations" : {
         "en" : {
@@ -1595,6 +1941,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week"
+          }
+        }
+      }
+    },
+    "Siempre en esta sesión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always this session"
           }
         }
       }
@@ -1962,6 +2318,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yyyy-MM-dd 'at' HH.mm.ss"
+          }
+        }
+      }
+    },
+    "… %lld líneas más" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "… %lld more lines"
           }
         }
       }

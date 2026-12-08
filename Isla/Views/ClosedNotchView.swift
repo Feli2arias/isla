@@ -27,6 +27,15 @@ struct ClosedNotchView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
+            if case .approval = activity, let approval = state.hooks.approvals.first {
+                HStack(spacing: 6) {
+                    Text(ApprovalText.title(approval)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.yellow).lineLimit(1)
+                    Text(ApprovalText.summary(approval)).font(.system(size: 12)).fontDesign(.monospaced).foregroundStyle(Palette.secondary).lineLimit(1)
+                }
+                .padding(.horizontal, 20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
     }
 
@@ -43,7 +52,7 @@ struct ClosedNotchView: View {
             let kind: AgentKind = working.map(\.kind).min { $0.priority < $1.priority } ?? .claude
             let critter = AgentCritter(kind: kind)
             AgentCritter(kind: kind, travel: max(notch.sideWidth - 10 - critter.width, 0))
-        case let .needsYou(kind, _):
+        case let .needsYou(kind, _), let .approval(kind, _):
             AgentCritter(kind: kind, mood: .needsYou, travel: 0)
         case let .toast(toast):
             if let kind = toast.critter {
@@ -68,7 +77,7 @@ struct ClosedNotchView: View {
                 Circle().fill(Color.green).frame(width: 6, height: 6)
                 Text("\(count)").font(.system(size: 13, weight: .bold)).monospacedDigit()
             }
-        case let .needsYou(_, count):
+        case let .needsYou(_, count), let .approval(_, count):
             HStack(spacing: 3) {
                 Image(systemName: "hand.raised.fill").font(.system(size: 11, weight: .bold))
                     .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 2)))

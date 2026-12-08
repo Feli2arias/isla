@@ -39,12 +39,15 @@ final class NotchModel {
     var isDropTargeted = false
     /// Big artwork + lyrics view, opened by tapping the album cover.
     var musicFocus = false
+    /// An agent waits on a permission or question: the open notch shows it, taller.
+    var showsApproval = false
+    static let approvalContentHeight: CGFloat = 252
 
     @ObservationIgnored private var toastTask: Task<Void, Never>?
 
     var sideWidth: CGFloat { notchSize.height + 18 }
     var openSize: CGSize {
-        let content = musicFocus && tab == .home ? Self.focusContentHeight : Self.openContentHeight
+        let content = showsApproval ? Self.approvalContentHeight : (musicFocus && tab == .home ? Self.focusContentHeight : Self.openContentHeight)
         return CGSize(width: Self.openWidth, height: notchSize.height + content)
     }
 
@@ -57,6 +60,8 @@ final class NotchModel {
             return CGSize(width: base + 2 * sideWidth, height: notchSize.height)
         case .toast:
             return CGSize(width: max(base + 2 * sideWidth, 400), height: notchSize.height + 40)
+        case .approval:
+            return CGSize(width: max(base + 2 * sideWidth, 460), height: notchSize.height + 40)
         }
     }
 
@@ -65,7 +70,7 @@ final class NotchModel {
         switch activity {
         case .none: return 10
         case .music, .agents, .needsYou: return 12
-        case .toast: return 20
+        case .toast, .approval: return 20
         }
     }
 

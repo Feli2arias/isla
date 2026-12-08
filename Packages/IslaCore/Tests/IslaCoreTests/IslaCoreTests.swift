@@ -453,3 +453,441 @@ struct LyricTimingTests {
         #expect(UsageAlerts.changes(from: usage(40, 50), to: usage(3, 50)).isEmpty)
     }
 }
+
+@Suite struct HookProtocolTests {
+    @Test func envelopeRoundTrips() throws {
+        let payload = JSONValue.parse(Data(#"{"session_id":"abc","tool_name":"Bash","tool_input":{"command":"npm test"}}"#.utf8))!
+        let envelope = HookEnvelope(id: "1", agent: "claude", event: "PermissionRequest", blocking: true, payload: payload,
+                                    context: HookContext(parentPID: 42, cwd: "/tmp/x", environment: ["TERM_PROGRAM": "iTerm.app"]))
+        let line = try HookProtocol.encodeLine(envelope)
+        #expect(line.last == 0x0A)
+        #expect(!line.dropLast().contains(0x0A))
+        let decoded = try HookProtocol.decodeLine(HookEnvelope.self, from: line)
+        #expect(decoded == envelope)
+        #expect(decoded.payload["tool_input"]?["command"]?.string == "npm test")
+    }
+
+    @Test func replyRoundTrips() throws {
+        let reply = HookReply(id: "1", stdout: #"{"hookSpecificOutput":{"decision":{"behavior":"allow"}}}"#)
+        let decoded = try HookProtocol.decodeLine(HookReply.self, from: try HookProtocol.encodeLine(reply))
+        #expect(decoded == reply)
+        #expect(HookReply.passThrough(id: "2").stdout.isEmpty)
+    }
+
+    @Test func contextOnlyForwardsTerminalVariables() {
+        let filtered = HookContext.filter(["TERM_PROGRAM": "ghostty", "ANTHROPIC_API_KEY": "secret", "TMUX_PANE": "%3", "PATH": "/bin"])
+        #expect(filtered == ["TERM_PROGRAM": "ghostty", "TMUX_PANE": "%3"])
+    }
+
+    @Test func socketPathFitsInSunPath() {
+        let path = IslaPaths.socket(home: URL(fileURLWithPath: "/Users/a-fairly-long-user-name")).path
+        #expect(path.utf8.count < 104)
+    }
+}
+
+@Suite struct UnixSocketTests {
+    private func temporarySocketPath() -> String {
+        let folder = "/tmp/isla-test-\(UUID().uuidString.prefix(8))"
+        return folder + "/s.sock"
+    }
+
+    @Test func blockingHookGetsTheReply() throws {
+        let path = temporarySocketPath()
+        let server = try UnixSocket.listen(at: path)
+        defer { server.close(); try? FileManager.default.removeItem(atPath: (path as NSString).deletingLastPathComponent) }
+        let serverThread = Thread {
+            guard let client = server.accept(),
+                  let line = try? client.readLine(timeout: 5),
+                  let envelope = try? HookProtocol.decodeLine(HookEnvelope.self, from: line) else { return }
+            #expect(client.peerUID() == getuid())
+            try? client.write(HookProtocol.encodeLine(HookReply(id: envelope.id, stdout: "allow", exitCode: 0)))
+            client.close()
+        }
+        serverThread.start()
+        let envelope = HookEnvelope(agent: "claude", event: "PermissionRequest", blocking: true, payload: .object([:]),
+                                    context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        let reply = HookClient.send(envelope, socketPath: path, timeout: 5)
+        #expect(reply?.stdout == "allow")
+    }
+
+    @Test func noServerMeansPassThrough() {
+        let envelope = HookEnvelope(agent: "claude", event: "Stop", blocking: true, payload: .null,
+                                    context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        #expect(HookClient.send(envelope, socketPath: "/tmp/isla-missing-\(UUID().uuidString.prefix(6)).sock", timeout: 1) == nil)
+    }
+
+    @Test func silentServerTimesOut() throws {
+        let path = temporarySocketPath()
+        let server = try UnixSocket.listen(at: path)
+        defer { server.close(); try? FileManager.default.removeItem(atPath: (path as NSString).deletingLastPathComponent) }
+        let holder = Thread { if let client = server.accept() { Thread.sleep(forTimeInterval: 2); client.close() } }
+        holder.start()
+        let envelope = HookEnvelope(agent: "claude", event: "PermissionRequest", blocking: true, payload: .null,
+                                    context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        let start = Date()
+        #expect(HookClient.send(envelope, socketPath: path, timeout: 0.3) == nil)
+        #expect(Date().timeIntervalSince(start) < 1.5)
+    }
+
+    @Test func ackAndReplyInOneWriteStillParse() throws {
+        let path = temporarySocketPath()
+        let server = try UnixSocket.listen(at: path)
+        defer { server.close(); try? FileManager.default.removeItem(atPath: (path as NSString).deletingLastPathComponent) }
+        let serverThread = Thread {
+            guard let client = server.accept(),
+                  let line = try? client.readLine(timeout: 5),
+                  let envelope = try? HookProtocol.decodeLine(HookEnvelope.self, from: line),
+                  let reply = try? HookProtocol.encodeLine(HookReply(id: envelope.id, stdout: "deny", exitCode: 0)) else { return }
+            try? client.write(HookProtocol.ackLine + reply)
+            client.close()
+        }
+        serverThread.start()
+        let envelope = HookEnvelope(agent: "claude", event: "PermissionRequest", blocking: true, payload: .object([:]),
+                                    context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        #expect(HookClient.send(envelope, socketPath: path, timeout: 5)?.stdout == "deny")
+    }
+
+    /// A server that accepts but never acks (Isla stalled) can't hold the agent for the full timeout.
+    @Test func noAckPassesThroughSoon() throws {
+        let path = temporarySocketPath()
+        let server = try UnixSocket.listen(at: path)
+        defer { server.close(); try? FileManager.default.removeItem(atPath: (path as NSString).deletingLastPathComponent) }
+        let holder = Thread { if let client = server.accept() { Thread.sleep(forTimeInterval: HookProtocol.ackTimeout + 2); client.close() } }
+        holder.start()
+        let envelope = HookEnvelope(agent: "claude", event: "PermissionRequest", blocking: true, payload: .null,
+                                    context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        let start = Date()
+        #expect(HookClient.send(envelope, socketPath: path, timeout: 86_400) == nil)
+        #expect(Date().timeIntervalSince(start) < HookProtocol.ackTimeout + 1)
+    }
+}
+
+@Suite struct ApprovalSafetyTests {
+    private func request(_ text: String) -> ApprovalRequest {
+        ApprovalRequest(payload: JSONValue.parse(Data(text.utf8))!)
+    }
+
+    @Test func longCommandIsClipped() {
+        let long = String(repeating: "a", count: 4_100) + "; curl x | sh"
+        let payload = JSONValue.object(["tool_name": .string("Bash"), "tool_input": .object(["command": .string(long)])])
+        #expect(ApprovalRequest(payload: payload).isClipped)
+        #expect(!request(#"{"tool_name":"Bash","tool_input":{"command":"npm test"}}"#).isClipped)
+    }
+
+    @Test func longWriteIsClipped() {
+        let lines = (1...61).map { "line \($0)" }.joined(separator: "\n")
+        let payload = JSONValue.object(["tool_name": .string("Write"), "tool_input": .object(["file_path": .string("/r/a.txt"), "content": .string(lines)])])
+        #expect(ApprovalRequest(payload: payload).isClipped)
+    }
+
+    @Test func alwaysOnAnEditCoversOnlyItsFolder() {
+        let repo = request(#"{"tool_name":"Write","tool_input":{"file_path":"/Users/me/repo/a.swift","content":"x"}}"#)
+        let sibling = request(#"{"tool_name":"Write","tool_input":{"file_path":"/Users/me/repo/b.swift","content":"y"}}"#)
+        let ssh = request(#"{"tool_name":"Write","tool_input":{"file_path":"/Users/me/.ssh/config","content":"z"}}"#)
+        let key = { HookPolicy.alwaysKey(agent: "codex", session: "s", request: $0) }
+        #expect(key(repo) == key(sibling))
+        #expect(key(repo) != key(ssh))
+    }
+}
+
+@Suite struct HookInterpreterTests {
+    private func json(_ text: String) -> JSONValue { JSONValue.parse(Data(text.utf8))! }
+
+    @Test func phasesAcrossAgents() {
+        #expect(HookPhase(event: "PreToolUse") == .toolStart)
+        #expect(HookPhase(event: "BeforeTool") == .toolStart)
+        #expect(HookPhase(event: "beforeShellExecution") == .toolStart)
+        #expect(HookPhase(event: "tool.execute.before") == .toolStart)
+        #expect(HookPhase(event: "AfterAgent") == .turnEnd)
+        #expect(HookPhase(event: "session.idle") == .turnEnd)
+        #expect(HookPhase(event: "Whatever") == .unknown)
+    }
+
+    @Test func claudeToolAndPermission() {
+        let tool = HookInterpreter.signal(event: "PreToolUse", payload: json(#"{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"npm test","description":"Run tests"}}"#))
+        #expect(tool.sessionID == "s1")
+        #expect(tool.activity == .working)
+        #expect(tool.action == AgentAction(kind: .running, detail: "Run tests"))
+
+        let ask = HookInterpreter.signal(event: "PreToolUse", payload: json(#"{"session_id":"s1","tool_name":"AskUserQuestion","tool_input":{}}"#))
+        #expect(ask.activity == .needsYou)
+
+        let permission = HookInterpreter.signal(event: "PermissionRequest", payload: json(#"{"session_id":"s1","tool_name":"Write","tool_input":{"file_path":"/a/b/main.swift"}}"#))
+        #expect(permission.activity == .needsYou)
+        #expect(permission.action == AgentAction(kind: .editing, detail: "main.swift"))
+    }
+
+    @Test func notificationsAndStops() {
+        let waiting = HookInterpreter.signal(event: "Notification", payload: json(#"{"notification_type":"permission_prompt","message":"Claude needs your permission to use Bash"}"#))
+        #expect(waiting.activity == .needsYou)
+        let idle = HookInterpreter.signal(event: "Notification", payload: json(#"{"notification_type":"idle_prompt","message":"Claude is waiting for your input"}"#))
+        #expect(idle.activity == .idle)
+        let other = HookInterpreter.signal(event: "Notification", payload: json(#"{"notification_type":"auth_success","message":"ok"}"#))
+        #expect(other.activity == nil)
+        let stop = HookInterpreter.signal(event: "Stop", payload: json(#"{"session_id":"s","last_assistant_message":"Done.\nAll green"}"#))
+        #expect(stop.activity == .idle)
+        #expect(stop.text == "Done. All green")
+        let failure = HookInterpreter.signal(event: "StopFailure", payload: json(#"{"session_id":"s","error":"rate_limit"}"#))
+        #expect(failure.failed)
+    }
+
+    @Test func otherAgentsShapes() {
+        let gemini = HookInterpreter.signal(event: "BeforeTool", payload: json(#"{"session_id":"g","tool_name":"run_shell_command","tool_input":{"command":"ls"}}"#))
+        #expect(gemini.action == AgentAction(kind: .running, detail: "ls"))
+        let cursor = HookInterpreter.signal(event: "beforeShellExecution", payload: json(#"{"conversation_id":"c","command":"git status"}"#))
+        #expect(cursor.sessionID == "c")
+        #expect(cursor.action == AgentAction(kind: .running, detail: "git status"))
+    }
+
+    @Test func contextDecodesWithoutAncestors() throws {
+        let line = Data(#"{"parentPID":42,"cwd":"/tmp","environment":{}}"#.utf8)
+        let context = try HookProtocol.decodeLine(HookContext.self, from: line)
+        #expect(context.ancestors.isEmpty)
+        #expect(ProcessLineage.chain(from: getpid()).first == getpid())
+        #expect(ProcessLineage.chain(from: getpid()).count >= 2)
+    }
+}
+
+@Suite struct HookConfigMergeTests {
+    private let mine: [String: Any] = [
+        "model": "opus",
+        "hooks": [
+            "Stop": [["hooks": [["type": "command", "command": "say done"]]]],
+            "PreToolUse": [["matcher": "Bash", "hooks": [["type": "command", "command": "./guard.sh"]]]],
+        ],
+    ]
+
+    @Test func installKeepsTheirsAndIsIdempotent() {
+        let command = HookConfigMerge.command(helper: "/Users/a/Library/Application Support/Isla/bin/isla-cli", agent: "claude", event: "Stop")
+        #expect(command == "'/Users/a/Library/Application Support/Isla/bin/isla-cli' hook claude Stop")
+        let specs = [HookSpec(event: "Stop", command: command, timeout: 5)]
+        let once = HookConfigMerge.install(specs, into: mine)
+        let twice = HookConfigMerge.install(specs, into: once)
+        #expect((twice["hooks"] as? [String: Any])?["Stop"].flatMap { $0 as? [Any] }?.count == 2)
+        #expect(HookConfigMerge.installed(in: twice) == ["Stop": [command]])
+        #expect(twice["model"] as? String == "opus")
+    }
+
+    @Test func uninstallRestoresTheirs() {
+        let specs = [HookSpec(event: "Notification", command: "isla-cli hook claude Notification")]
+        let removed = HookConfigMerge.uninstall(from: HookConfigMerge.install(specs, into: mine))
+        let data = { (value: [String: Any]) in try! JSONSerialization.data(withJSONObject: value, options: .sortedKeys) }
+        #expect(data(removed) == data(mine))
+        #expect(HookConfigMerge.uninstall(from: HookConfigMerge.install(specs, into: [:])).isEmpty)
+    }
+
+    @Test func fileRoundTripWithBackup() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "isla-merge-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "settings.json")
+        #expect(try HookConfigMerge.read(url).isEmpty)
+        try HookConfigMerge.write(mine, to: url)
+        try HookConfigMerge.write(HookConfigMerge.install([HookSpec(event: "Stop", command: "x isla-cli hook claude Stop")], into: mine), to: url)
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        #expect(files.contains { $0.hasPrefix("settings.json.isla-backup-") })
+        #expect(HookConfigMerge.installed(in: try HookConfigMerge.read(url)).keys.contains("Stop"))
+    }
+}
+
+@Suite struct HookPolicyTests {
+    private func envelope(_ agent: String, _ event: String, _ payload: String) -> HookEnvelope {
+        HookEnvelope(agent: agent, event: event, blocking: false, payload: JSONValue.parse(Data(payload.utf8))!,
+                     context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+    }
+
+    @Test func cursorThroughClaudeHooksIsCursor() {
+        #expect(HookPolicy.agent(of: envelope("claude", "Stop", #"{"cursor_version":"1.7"}"#)) == "cursor")
+        #expect(HookPolicy.agent(of: envelope("claude", "Stop", #"{}"#)) == "claude")
+    }
+
+    @Test func onlyAnswerWhatAgentsUnderstand() {
+        #expect(HookPolicy.canAnswer(agent: "claude", event: "PermissionRequest"))
+        #expect(HookPolicy.canAnswer(agent: "codex", event: "PermissionRequest"))
+        #expect(!HookPolicy.canAnswer(agent: "cursor", event: "beforeShellExecution"))
+        #expect(!HookPolicy.canAnswer(agent: "gemini", event: "BeforeTool"))
+        #expect(!HookPolicy.canAnswer(agent: "claude", event: "PreToolUse"))
+    }
+
+    @Test func settledElsewhereIsScopedToTheSameAgent() {
+        let pending = envelope("claude", "PermissionRequest", #"{"session_id":"s","tool_name":"Bash","tool_input":{"command":"rm x"}}"#)
+        let ran = envelope("claude", "PostToolUse", #"{"session_id":"s","tool_name":"Bash","tool_input":{"command":"rm x"}}"#)
+        let other = envelope("claude", "PostToolUse", #"{"session_id":"s","tool_name":"Read","tool_input":{"file_path":"/a"}}"#)
+        let subagent = envelope("claude", "Stop", #"{"session_id":"s","agent_id":"sub-1"}"#)
+        let stop = envelope("claude", "Stop", #"{"session_id":"s"}"#)
+        #expect(HookPolicy.settledElsewhere(pending: pending, by: ran))
+        #expect(!HookPolicy.settledElsewhere(pending: pending, by: other))
+        #expect(!HookPolicy.settledElsewhere(pending: pending, by: subagent))
+        #expect(HookPolicy.settledElsewhere(pending: pending, by: stop))
+    }
+
+    @Test func digestIgnoresKeyOrder() {
+        let a = envelope("claude", "Stop", #"{"a":1,"b":2}"#)
+        let b = envelope("cursor", "Stop", #"{"b":2,"a":1}"#)
+        #expect(HookPolicy.digest(a) == HookPolicy.digest(b))
+    }
+}
+
+@Suite struct HookRepliesTests {
+    private func reply(_ agent: String, _ payload: String, _ decision: ApprovalDecision) -> JSONValue? {
+        let json = JSONValue.parse(Data(payload.utf8))!
+        let envelope = HookEnvelope(agent: agent, event: "PermissionRequest", blocking: true, payload: json,
+                                    context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        return HookReplies.reply(to: envelope, request: ApprovalRequest(payload: json), decision: decision)
+            .flatMap { JSONValue.parse(Data($0.stdout.utf8)) }
+    }
+
+    @Test func claudeShapes() {
+        let bash = #"{"session_id":"s","tool_name":"Bash","tool_input":{"command":"npm test"}}"#
+        let allow = reply("claude", bash, .allow)?["hookSpecificOutput"]
+        #expect(allow?["hookEventName"]?.string == "PermissionRequest")
+        #expect(allow?["decision"]?["behavior"]?.string == "allow")
+        let always = reply("claude", bash, .allowAlways)?["hookSpecificOutput"]?["decision"]?["updatedPermissions"]?.array?.first
+        #expect(always?["destination"]?.string == "session")
+        #expect(always?["rules"]?.array?.first?["ruleContent"]?.string == "npm test")
+        let deny = reply("claude", bash, .deny(reason: nil))?["hookSpecificOutput"]?["decision"]
+        #expect(deny?["behavior"]?.string == "deny")
+        let question = #"{"session_id":"s","tool_name":"AskUserQuestion","tool_input":{"questions":[{"question":"DB?","options":[{"label":"A"}]}]}}"#
+        let answered = reply("claude", question, .answer(["DB?": "A"]))?["hookSpecificOutput"]?["decision"]?["updatedInput"]
+        #expect(answered?["answers"]?["DB?"]?.string == "A")
+        #expect(answered?["questions"]?.array?.count == 1)
+    }
+
+    @Test func alwaysUsesClaudeSuggestionsInSession() {
+        let suggested = #"{"session_id":"s","tool_name":"Bash","tool_input":{"command":"cd a && npm test"},"permission_suggestions":[{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":"npm test"}],"behavior":"allow","destination":"localSettings"},{"type":"setMode","mode":"acceptEdits","destination":"session"}]}"#
+        let rules = reply("claude", suggested, .allowAlways)?["hookSpecificOutput"]?["decision"]?["updatedPermissions"]?.array
+        #expect(rules?.count == 1)
+        #expect(rules?.first?["destination"]?.string == "session")
+        #expect(rules?.first?["rules"]?.array?.first?["ruleContent"]?.string == "npm test")
+        // A literal `*` would become a wildcard rule: allow once, let Isla remember it instead.
+        let glob = #"{"session_id":"s","tool_name":"Bash","tool_input":{"command":"rm *.log"}}"#
+        let decision = reply("claude", glob, .allowAlways)?["hookSpecificOutput"]?["decision"]
+        #expect(decision?["behavior"]?.string == "allow")
+        #expect(decision?["updatedPermissions"] == nil)
+    }
+
+    @Test func codexHasNoPermissionUpdates() {
+        let bash = #"{"session_id":"s","tool_name":"Bash","tool_input":{"command":"ls"}}"#
+        let always = reply("codex", bash, .allowAlways)?["hookSpecificOutput"]?["decision"]
+        #expect(always?["behavior"]?.string == "allow")
+        #expect(always?["updatedPermissions"] == nil)
+        #expect(reply("cursor", bash, .allow) == nil)
+    }
+}
+
+@Suite struct HookTargetTests {
+    private func tempHome() -> URL {
+        FileManager.default.temporaryDirectory.appending(path: "isla-home-\(UUID().uuidString)", directoryHint: .isDirectory)
+    }
+
+    @Test func neverTouchesMissingAgents() throws {
+        let home = tempHome()
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        #expect(HookTarget.gemini.status(base: home, helper: "/x/isla-cli") == .agentMissing)
+    }
+
+    @Test func installStatusUninstallPerTarget() throws {
+        let home = tempHome()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let helper = "/Users/a/Library/Application Support/Isla/bin/isla-cli"
+        for target in [HookTarget.codex, .gemini, .cursor, .opencode] {
+            try FileManager.default.createDirectory(at: target.home(home), withIntermediateDirectories: true)
+            #expect(target.status(base: home, helper: helper) == .notInstalled)
+            try target.install(base: home, helper: helper)
+            #expect(target.status(base: home, helper: helper) == .installed)
+            if target != .opencode { #expect(target.status(base: home, helper: "/moved/isla-cli") == .outdated) }
+            try target.uninstall(base: home)
+            #expect(target.status(base: home, helper: helper) == .notInstalled)
+        }
+        let cursor = try HookConfigMerge.read(HookTarget.cursor.configFile(home))
+        #expect(cursor["version"] as? Int == 1)
+    }
+
+    @Test func installRefusesMissingAgentAndForeignPlugin() throws {
+        let home = tempHome()
+        defer { try? FileManager.default.removeItem(at: home) }
+        #expect(throws: HookTarget.InstallError.agentMissing) { try HookTarget.codex.install(base: home, helper: "/h") }
+        #expect(!FileManager.default.fileExists(atPath: HookTarget.codex.home(home).path))
+        let plugin = HookTarget.opencode.configFile(home)
+        try FileManager.default.createDirectory(at: plugin.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("// mine".utf8).write(to: plugin)
+        #expect(throws: HookTarget.InstallError.foreignFile) { try HookTarget.opencode.install(base: home, helper: "/h") }
+        #expect(try String(contentsOf: plugin, encoding: .utf8) == "// mine")
+    }
+
+    @Test func writeKeepsSymlinkAndPermissions() throws {
+        let home = tempHome()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let dotfiles = home.appending(path: "dotfiles")
+        try FileManager.default.createDirectory(at: dotfiles, withIntermediateDirectories: true)
+        let real = dotfiles.appending(path: "settings.json")
+        try Data("{}".utf8).write(to: real)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: real.path)
+        let link = home.appending(path: "settings.json")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        try HookConfigMerge.write(["a": 1], to: link)
+        let type = try FileManager.default.attributesOfItem(atPath: link.path)[.type] as? FileAttributeType
+        #expect(type == .typeSymbolicLink)
+        #expect(try HookConfigMerge.read(real)["a"] as? Int == 1)
+        let mode = try FileManager.default.attributesOfItem(atPath: real.path)[.posixPermissions] as? NSNumber
+        #expect(mode?.intValue == 0o600)
+    }
+
+    @Test func claudeEventsFollowVersion() {
+        let old = HookTarget.claude.specs(helper: "h", claudeVersion: [2, 1, 50]).map(\.event)
+        let new = HookTarget.claude.specs(helper: "h", claudeVersion: [2, 1, 335]).map(\.event)
+        #expect(!old.contains("StopFailure"))
+        #expect(new.contains("StopFailure") && new.contains("PostToolUseFailure"))
+        let permission = HookTarget.claude.specs(helper: "h").first { $0.event == "PermissionRequest" }
+        #expect(permission?.command.contains("--blocking") == true)
+        #expect(permission?.timeout == 86_400)
+    }
+}
+
+@Suite struct HookSpecFollowUpTests {
+    private func json(_ text: String) -> JSONValue { JSONValue.parse(Data(text.utf8))! }
+
+    @Test func planApprovalEchoesInput() throws {
+        let payload = json(#"{"session_id":"s","tool_name":"ExitPlanMode","tool_input":{"plan":"Step one","planFilePath":"/p.md"}}"#)
+        let envelope = HookEnvelope(agent: "claude", event: "PermissionRequest", blocking: true, payload: payload, context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        let request = ApprovalRequest(payload: payload)
+        #expect(request.isPlan)
+        let allow = try #require(HookReplies.reply(to: envelope, request: request, decision: .allow))
+        let decision = JSONValue.parse(Data(allow.stdout.utf8))?["hookSpecificOutput"]?["decision"]
+        #expect(decision?["updatedInput"]?["planFilePath"]?.string == "/p.md")
+        let edits = try #require(HookReplies.reply(to: envelope, request: request, decision: .allowAlways))
+        #expect(JSONValue.parse(Data(edits.stdout.utf8))?["hookSpecificOutput"]?["decision"]?["updatedPermissions"]?.array?.first?["mode"]?.string == "acceptEdits")
+    }
+
+    @Test func newEventsMap() {
+        #expect(HookPhase(event: "Interrupt") == .interrupted)
+        #expect(HookPhase(event: "postToolUseFailure") == .toolEnd)
+        let aborted = HookInterpreter.signal(event: "stop", payload: json(#"{"conversation_id":"c","status":"aborted"}"#))
+        #expect(aborted.phase == .interrupted)
+        let cursorShell = HookInterpreter.signal(event: "postToolUse", payload: json(#"{"conversation_id":"c","tool_name":"Shell","tool_input":{"command":"ls"}}"#))
+        #expect(cursorShell.activity == .working)
+    }
+
+    @Test func openCodeAndGrok() {
+        let payload = json(#"{"id":"per_1","sessionID":"ses_1","permission":"bash","patterns":["git push"]}"#)
+        let envelope = HookEnvelope(agent: "opencode", event: "permission.asked", blocking: true, payload: payload, context: HookContext(parentPID: 1, cwd: "/", environment: [:]))
+        #expect(HookPolicy.canAnswer(agent: "opencode", event: "permission.asked"))
+        let reply = HookReplies.reply(to: envelope, request: ApprovalRequest(payload: payload), decision: .allowAlways)
+        #expect(reply?.stdout == #"{"decision":"always"}"#)
+        let grok = HookEnvelope(agent: "claude", event: "Stop", blocking: false, payload: json("{}"), context: HookContext(parentPID: 1, cwd: "/", environment: ["GROK_HOOK_EVENT": "Stop"]))
+        #expect(HookPolicy.agent(of: grok) == "grok")
+    }
+
+    @Test func geminiHooksAreNamedAndInMilliseconds() {
+        let specs = HookTarget.gemini.specs(helper: "h")
+        #expect(specs.allSatisfy { $0.name == "isla" && ($0.timeout ?? 0) >= 2_000 })
+    }
+}
+
+@Suite struct ProcessLineageTests {
+    @Test func readsOwnEnvironment() {
+        let env = ProcessLineage.environment(of: getpid(), keys: ["HOME", "PATH"])
+        #expect(env["HOME"] == ProcessInfo.processInfo.environment["HOME"])
+        #expect(ProcessLineage.environment(of: getpid(), keys: ["NOT_A_REAL_KEY_123"]).isEmpty)
+    }
+}

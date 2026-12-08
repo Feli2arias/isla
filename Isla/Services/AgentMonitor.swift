@@ -13,6 +13,8 @@ struct AgentSession: Identifiable, Equatable, Sendable {
     var action: AgentAction? = nil
     /// Parent processes, nearest first: used to find the app window it runs in.
     var ancestors: [pid_t] = []
+    /// The agent's working folder, when known.
+    var cwd: String? = nil
 }
 
 /// Watches running coding agents (Claude Code, Codex, Gemini CLI, OpenCode…) and decides whether each is working.
@@ -40,6 +42,8 @@ final class AgentMonitor {
     @ObservationIgnored var onFinished: ((AgentSession) -> Void)?
     /// A session just stopped to ask for permission or a reply.
     @ObservationIgnored var onNeedsYou: ((AgentSession) -> Void)?
+    /// What the agent's own hooks last said about a process, when they are fresh enough to trust.
+    @ObservationIgnored var hookState: ((pid_t, AgentKind, String?) -> HookSessionState?)?
     @ObservationIgnored private var previousCPU: [pid_t: UInt64] = [:]
     @ObservationIgnored private var previousDate = Date()
     @ObservationIgnored private var idleStreak: [pid_t: Int] = [:]
@@ -52,6 +56,11 @@ final class AgentMonitor {
     @ObservationIgnored private var isScanning = false
 
     func start() {
+        tick()
+    }
+
+    /// A hook just reported something: rescan now rather than at the next timer.
+    func refresh() {
         tick()
     }
 
@@ -87,14 +96,29 @@ final class AgentMonitor {
             let before = sessions.first { $0.id == raw.pid }?.activity
             let wasWorking = before == .working || before == .needsYou
             var activity = raw.kind.readsTranscript ? raw.activity : smoothedCPUActivity(raw, now: now)
-            if activity == .needsYou {
+            let hook = hookState?(raw.pid, raw.kind, raw.cwd)
+            if let hook {
+                // The agent said so itself: no smoothing, no streaks.
+                activity = hook.activity
+                waitingStreak[raw.pid] = 0
+                idleStreak[raw.pid] = 0
+                if activity != .idle {
+                    if workingSince[raw.pid] == nil { workingSince[raw.pid] = now }
+                } else if wasWorking, hook.interrupted {
+                    workingSince[raw.pid] = nil
+                } else if wasWorking {
+                    finish(pid: raw.pid, kind: raw.kind, project: raw.project, startedAt: raw.startedAt, isServer: raw.isBackgroundServer, at: now, exact: true)
+                }
+            } else if activity == .needsYou {
                 let streak = (waitingStreak[raw.pid] ?? 0) + 1
                 waitingStreak[raw.pid] = streak
                 if streak < 2, before != .needsYou { activity = .working }
             } else {
                 waitingStreak[raw.pid] = 0
             }
-            if activity == .needsYou {
+            if hook != nil {
+                // Handled above.
+            } else if activity == .needsYou {
                 idleStreak[raw.pid] = 0
                 if workingSince[raw.pid] == nil { workingSince[raw.pid] = now }
             } else if activity == .working {
@@ -113,7 +137,7 @@ final class AgentMonitor {
                 }
             }
             if raw.isBackgroundServer, activity == .idle { continue }
-            let session = AgentSession(id: raw.pid, kind: raw.kind, project: raw.project, title: raw.title, startedAt: raw.startedAt, isBackgroundServer: raw.isBackgroundServer, activity: activity, action: activity == .idle ? nil : raw.action, ancestors: raw.ancestors)
+            let session = AgentSession(id: raw.pid, kind: raw.kind, project: raw.project, title: raw.title ?? hook?.prompt, startedAt: raw.startedAt, isBackgroundServer: raw.isBackgroundServer, activity: activity, action: activity == .idle ? nil : (hook?.action ?? raw.action), ancestors: raw.ancestors, cwd: raw.cwd)
             if activity == .needsYou, before != .needsYou { onNeedsYou?(session) }
             next.append(session)
         }
@@ -148,10 +172,11 @@ final class AgentMonitor {
         }
     }
 
-    private func finish(pid: pid_t, kind: AgentKind, project: String, startedAt: Date, isServer: Bool, at now: Date) {
+    /// `exact`: the agent's own hook said the turn ended, so CPU heuristics don't apply.
+    private func finish(pid: pid_t, kind: AgentKind, project: String, startedAt: Date, isServer: Bool, at now: Date, exact: Bool = false) {
         defer { workingSince[pid] = nil; idleStreak[pid] = 0 }
         guard let since = workingSince[pid] else { return }
-        if kind.readsTranscript {
+        if kind.readsTranscript || exact {
             guard now.timeIntervalSince(since) >= Self.minimumWorkToNotify else { return }
         } else {
             guard let last = lastBusy[pid], last.timeIntervalSince(since) >= Self.cpuMinimumWork else { return }
@@ -172,6 +197,7 @@ enum AgentScanner {
         let activity: AgentActivity
         let action: AgentAction?
         let ancestors: [pid_t]
+        let cwd: String?
     }
 
     struct Result: Sendable {
@@ -334,7 +360,8 @@ enum AgentScanner {
                 isBackgroundServer: isServer,
                 activity: transcriptState ?? AgentClassifier.activity(cpuPercent: percent, secondsSinceWrite: nil),
                 action: insight?.action,
-                ancestors: ancestors
+                ancestors: ancestors,
+                cwd: cwd
             ))
         }
         return Result(agents: agents, cpu: cpu, date: now)

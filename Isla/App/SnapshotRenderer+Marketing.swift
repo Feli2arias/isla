@@ -137,8 +137,8 @@ private struct SocialCard: View {
 
     var body: some View {
         ZStack {
-            MeshWallpaper(colors: ThemeColors.resolve(.aurora, artworkAccent: nil), phase: 0.35)
-            Color.black.opacity(0.35)
+            MeshWallpaper(colors: ThemeColors.resolve(.sunset, artworkAccent: nil), phase: 0.35)
+            Color.black.opacity(0.5)
             // A closed notch with a mascot at work, like the real thing.
             UnevenRoundedRectangle(bottomLeadingRadius: 26, bottomTrailingRadius: 26)
                 .fill(.black)

@@ -28,18 +28,25 @@ targets:
       - package: IslaCore
       - package: MediaRemoteAdapter
         embed: true
+      # The command-line helper agents run as their hook (Contents/MacOS/isla-cli).
+      - target: isla-cli
+        embed: true
+        codeSign: false
+        copy:
+          destination: executables
     info:
       path: Isla/Info.plist
       properties:
         CFBundleDisplayName: Isla
         CFBundleName: Isla
-        CFBundleShortVersionString: "2.1.0"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "3.0.0"
+        CFBundleVersion: "4"
         LSMinimumSystemVersion: "26.0"
         CFBundleLocalizations: [es, en]
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "MIT License · Isla contributors"
         NSBluetoothAlwaysUsageDescription: "Isla usa Bluetooth para saber si tu iPhone o Apple Watch está cerca y bloquear la Mac cuando te alejás."
+        NSAppleEventsUsageDescription: "Isla lleva tu terminal a la pestaña exacta donde trabaja un agente."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.feli24a.isla
@@ -50,3 +57,18 @@ targets:
         ENABLE_HARDENED_RUNTIME: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         COMBINE_HIDPI_IMAGES: YES
+  isla-cli:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Tools/isla-cli
+    dependencies:
+      - package: IslaCore
+    settings:
+      base:
+        PRODUCT_NAME: isla-cli
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: NO
+        SKIP_INSTALL: YES

@@ -9,6 +9,8 @@ enum ClosedActivity: Equatable {
     case agents(Int)
     /// An agent stopped to ask for permission or a reply.
     case needsYou(AgentKind, Int)
+    /// An agent is blocked on a permission or question Isla can answer.
+    case approval(AgentKind, Int)
     case toast(Toast)
 }
 
@@ -25,6 +27,8 @@ final class AppState {
     let media = MediaService()
     let lyrics = LyricsService()
     let agents = AgentMonitor()
+    let hooks = HookCenter()
+    let agentHooks = AgentHooks()
     let usage = UsageStore()
     let battery = BatteryService()
     let shelf = ShelfStore()
@@ -55,6 +59,7 @@ final class AppState {
 
     /// Agents come first; music shows when nothing is working, or briefly after a change.
     var closedActivity: ClosedActivity {
+        if let approval = hooks.approvals.first { return .approval(approval.kind, hooks.approvals.count) }
         if let toast = notch.toast { return .toast(toast) }
         if settings.showAgentsWhenClosed, let waiting = agents.sessions.first(where: { $0.activity == .needsYou }) {
             return .needsYou(waiting.kind, agents.needsYouCount)
@@ -116,15 +121,48 @@ final class AppState {
         }
     }
 
-    /// Opens the app the agent runs in, or the notch if it can't be found.
+    /// The terminal an approval came from, to answer it there instead: the agent shows its own prompt.
+    func jumpToTerminal(of approval: PendingApproval) {
+        hooks.handBack(approval)
+        let context = approval.envelope.context
+        let session = agents.sessions.first { context.ancestors.contains($0.id) }
+        session.map { AgentJump.open($0) }
+        let location = TerminalLocation(environment: context.environment, tty: context.tty, cwd: context.cwd)
+        TerminalFocus.focus(location, allowAppleScript: settings.exactTabJump) { _ in }
+    }
+
+    /// Opens the app the agent runs in — its exact tab when the terminal allows — or the notch.
     func jump(to session: AgentSession) {
-        if !AgentJump.open(session) { open() }
+        let opened = AgentJump.open(session)
+        let hook = hooks.state(forAgentPID: session.id, kind: session.kind, cwd: session.cwd)
+        let allowAppleScript = settings.exactTabJump
+        let pid = session.id, ancestors = session.ancestors, cwd = session.cwd
+        DispatchQueue.global(qos: .userInitiated).async {
+            var location = TerminalFocus.location(ofAgent: pid, ancestors: ancestors, cwd: cwd)
+            if let hook {
+                location.environment.merge(hook.environment) { mine, _ in mine }
+                if location.cwd == nil { location.cwd = hook.cwd }
+            }
+            TerminalFocus.focus(location, allowAppleScript: allowAppleScript) { [weak self] focused in
+                if !opened, !focused { self?.open() }
+            }
+        }
     }
 
     func start() {
         enableLaunchAtLoginOnce()
         wireEvents()
         media.start()
+        hooks.handlesApprovals = settings.approveFromNotch
+        hooks.onChange = { [weak self] in
+            guard let self else { return }
+            agents.refresh()
+            notch.showsApproval = !hooks.approvals.isEmpty
+        }
+        agents.hookState = { [weak self] pid, kind, cwd in self?.hooks.state(forAgentPID: pid, kind: kind, cwd: cwd) }
+        HelperInstall.refresh()
+        agentHooks.repairInstalled()
+        hooks.start()
         agents.start()
         usage.start()
         battery.start()
@@ -156,6 +194,9 @@ final class AppState {
         }
         watch({ self.agents.workingCount > 0 && self.settings.keepAwakeForAgents }) { [weak self] busy in
             self?.updateAgentKeepAwake(busy: busy)
+        }
+        watch({ self.settings.approveFromNotch }) { [weak self] on in
+            self?.hooks.handlesApprovals = on
         }
         watch({ self.settings.wallpaperEnabled }) { [weak self] enabled in
             guard let self else { return }

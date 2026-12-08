@@ -9,6 +9,7 @@ struct SettingsView: View {
         @Bindable var settings = state.settings
         Form {
             AgentsSection()
+            AgentHooksSection()
             PhoneSection()
             StyleSection()
             MacLookSection()

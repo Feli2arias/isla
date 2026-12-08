@@ -24,6 +24,8 @@ for lang in en es; do
   cp "$out/$lang/4-aviso.png" "$dest/finished.png"
   cp "$out/$lang/11-musica-grande.png" "$dest/lyrics.png"
   cp "$out/$lang/crew.png" "$dest/mascots.png"
+  cp "$out/$lang/13b-aprobacion-comando.png" "$dest/approve.png"
+  cp "$out/$lang/13d-aprobacion-pregunta.png" "$dest/question.png"
   gif "$out/$lang/demo-frames" "$dest/demo.gif"
 done
 sips -s format jpeg -s formatOptions 85 "$out/en/social.png" --out docs/images/social.jpg >/dev/null

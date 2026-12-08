@@ -151,14 +151,15 @@ private struct LockMiniPlayer: View {
 }
 
 /// Big clock, like the system's, since our background covers it while music plays.
-private struct LockClock: View {
+struct LockClock: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
+            let date = SnapshotRenderer.fixedNow ?? context.date
             VStack(spacing: 0) {
-                Text(context.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
-                Text(context.date, format: .dateTime.hour().minute())
+                Text(date, format: .dateTime.hour().minute())
                     .font(.system(size: 104, weight: .semibold, design: .serif))
                     .foregroundStyle(.white.opacity(0.92))
                     .shadow(color: .black.opacity(0.15), radius: 12)

@@ -19,6 +19,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+        if let index = arguments.firstIndex(of: "--launch-assets"), arguments.indices.contains(index + 1) {
+            SnapshotRenderer.runLaunchAssets(directory: URL(fileURLWithPath: arguments[index + 1]))
+            NSApp.terminate(nil)
+            return
+        }
+        if let index = arguments.firstIndex(of: "--launch-song"), arguments.indices.contains(index + 1) {
+            SnapshotRenderer.runLaunchSong(directory: URL(fileURLWithPath: arguments[index + 1]))
+            NSApp.terminate(nil)
+            return
+        }
         if arguments.contains("--diagnose") {
             Task {
                 await Diagnostics.run(verbose: arguments.contains("--verbose"))
@@ -32,5 +42,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         state.keepAwake.isOn = false
         state.lidMode.shutdown()
+        state.hooks.stop()
     }
 }

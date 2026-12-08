@@ -10,7 +10,7 @@ See who's working, get pinged the moment one needs you, and jump back in with on
 Free, open source, and everything stays on your Mac.
 
 [![Release](https://img.shields.io/github/v/release/Feli2arias/isla?style=flat-square&color=ff7a59)](https://github.com/Feli2arias/isla/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Feli2arias/isla/total?style=flat-square&color=7c6cff)](https://github.com/Feli2arias/isla/releases)
+[![Downloads](https://img.shields.io/github/downloads/Feli2arias/isla/total?style=flat-square&color=6ea8ff)](https://github.com/Feli2arias/isla/releases)
 [![macOS 26+](https://img.shields.io/badge/macOS-26%2B-111?style=flat-square&logo=apple)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5ed6a8?style=flat-square)](LICENSE)
 
@@ -44,10 +44,12 @@ Isla turns the notch into a live view of every agent on your Mac. A little pixel
 
 | | |
 |---|---|
+| ![Approve from the notch](docs/images/approve.png) | ![Answer from the notch](docs/images/question.png) |
+| **Approve from the notch.** Allow, deny or "always this session" without hunting for the terminal. See the exact command or diff first. | **Answer its questions.** Claude's multiple-choice questions and plans, one click away. |
 | ![Needs you](docs/images/needs-you.png) | ![Agent finished](docs/images/finished.png) |
 | **Needs you.** When an agent stops on a permission prompt or a question, the notch turns yellow and the mascot waves. | **Done.** A quick heads-up when a turn finishes, with the project name. |
 | ![Agents](docs/images/open.png) | ![Lyrics](docs/images/lyrics.png) |
-| **What each one is doing.** *Editing AuthView.swift*, *Running npm test*, *Searching the web*… Click a session to bring its window to the front. | **Music with synced lyrics**, from any app. Tap the cover for a big lyrics view. |
+| **What each one is doing.** *Editing AuthView.swift*, *Running npm test*, *Searching the web*… Click a session to jump to its exact tab (tmux, WezTerm, kitty, iTerm, Terminal, Ghostty). | **Music with synced lyrics**, from any app. Tap the cover for a big lyrics view. |
 
 Plus:
 
@@ -59,13 +61,19 @@ Plus:
 
 ## Supported agents
 
-| Agent | Working / idle | Current step | Needs you | Plan usage |
-|---|:---:|:---:|:---:|:---:|
-| Claude Code | ✓ | ✓ | ✓ | ✓ |
-| Codex | ✓ | ✓ | ✓ | ✓ |
-| Gemini CLI, OpenCode, Cursor CLI, Aider, Amp, Copilot CLI, Goose, Crush, Qwen Code, Droid | ✓ | | | |
+| Agent | Working / idle | Current step | Needs you | Approve from the notch | Plan usage |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Claude Code | ✓ | ✓ | ✓ | ✓ allow, deny, always, questions, plans | ✓ |
+| Codex | ✓ | ✓ | ✓ | ✓ allow, deny, always this session | ✓ |
+| OpenCode | ✓ | ✓¹ | ✓¹ | ✓¹ once, always, reject | |
+| Gemini CLI, Grok Build (Cursor) | ✓ | ✓¹ | ✓¹ | | |
+| Aider, Amp, Copilot CLI, Goose, Crush, Qwen Code, Droid | ✓ | | | | |
 
-Claude Code and Codex leave local transcripts, so Isla knows exactly what they're doing. The others are followed by their CPU activity. Missing yours? [Open an agent request](https://github.com/Feli2arias/isla/issues/new?title=Agent%20request%3A%20).
+¹ After you connect the agent in **Settings → Connect agents**.
+
+**Connect agents** adds Isla's hooks to each agent's own settings (`~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/settings.json`, `~/.cursor/hooks.json`, or an OpenCode plugin). Isla backs up each file first, never touches your other hooks, and removes everything with **Disconnect**. If Isla isn't running, your agents behave exactly as before. In Codex, run `/hooks` once and trust Isla's entries. To turn the hooks off for one shell, set `ISLA_SKIP_HOOKS=1`.
+
+Without hooks, Claude Code and Codex are still followed through their local transcripts, and the rest through CPU activity. Missing yours? [Open an agent request](https://github.com/Feli2arias/isla/issues/new?title=Agent%20request%3A%20).
 
 ## Install
 
@@ -101,6 +109,8 @@ Isla reads your agents' **local** files and the list of running processes. No ac
 | Claude usage | `api.anthropic.com` | your existing Claude Code login (from the Keychain), same as Claude Code |
 | Codex usage | the `codex` CLI on your Mac | nothing extra |
 | Phone alerts (off by default) | [ntfy.sh](https://ntfy.sh) | "Claude finished", and the project name only if you turn that on |
+
+Agent hooks never use the network: they talk to the Isla app over a private socket in `~/Library/Application Support/Isla/run`, readable only by your user.
 
 `Isla --diagnose` prints what Isla can see, with names hidden unless you add `--verbose`.
 

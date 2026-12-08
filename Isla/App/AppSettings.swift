@@ -70,6 +70,10 @@ final class AppSettings {
     var lockScreenEnabled: Bool { didSet { defaults.set(lockScreenEnabled, forKey: Key.lockScreen) } }
     var bordersEnabled: Bool { didSet { defaults.set(bordersEnabled, forKey: Key.borders) } }
     var notifyNeedsYou: Bool { didSet { defaults.set(notifyNeedsYou, forKey: Key.notifyNeedsYou) } }
+    /// Permission requests and questions from agents with Isla's hooks are answered in the notch.
+    var approveFromNotch: Bool { didSet { defaults.set(approveFromNotch, forKey: Key.approveFromNotch) } }
+    /// Jump to the exact iTerm2/Terminal/Ghostty tab (macOS asks once to let Isla control it).
+    var exactTabJump: Bool { didSet { defaults.set(exactTabJump, forKey: Key.exactTabJump) } }
     var keepAwakeForAgents: Bool { didSet { defaults.set(keepAwakeForAgents, forKey: Key.keepAwakeForAgents) } }
     var notifyUsageLimits: Bool { didSet { defaults.set(notifyUsageLimits, forKey: Key.notifyUsage) } }
     var phonePush: Bool { didSet { defaults.set(phonePush, forKey: Key.phonePush) } }
@@ -120,6 +124,8 @@ final class AppSettings {
             Key.lyrics: true,
             Key.haptics: true,
             Key.notifyNeedsYou: true,
+            Key.approveFromNotch: true,
+            Key.exactTabJump: false,
             Key.keepAwakeForAgents: true,
             Key.notifyUsage: true,
             Key.phonePush: false,
@@ -145,6 +151,8 @@ final class AppSettings {
         lockScreenEnabled = defaults.bool(forKey: Key.lockScreen)
         bordersEnabled = defaults.bool(forKey: Key.borders)
         notifyNeedsYou = defaults.bool(forKey: Key.notifyNeedsYou)
+        approveFromNotch = defaults.bool(forKey: Key.approveFromNotch)
+        exactTabJump = defaults.bool(forKey: Key.exactTabJump)
         keepAwakeForAgents = defaults.bool(forKey: Key.keepAwakeForAgents)
         notifyUsageLimits = defaults.bool(forKey: Key.notifyUsage)
         phonePush = defaults.bool(forKey: Key.phonePush)
@@ -190,6 +198,8 @@ final class AppSettings {
         static let lockScreen = "lockScreenEnabled"
         static let borders = "bordersEnabled"
         static let notifyNeedsYou = "notifyNeedsYou"
+        static let approveFromNotch = "approveFromNotch"
+        static let exactTabJump = "exactTabJump"
         static let keepAwakeForAgents = "keepAwakeForAgents"
         static let notifyUsage = "notifyUsageLimits"
         static let phonePush = "phonePush"

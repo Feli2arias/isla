@@ -292,7 +292,7 @@ public enum AgentInsight {
 }
 
 /// Just enough JSON to read tool inputs.
-public enum JSONValue: Decodable, Equatable, Sendable {
+public enum JSONValue: Codable, Equatable, Sendable {
     case string(String)
     case number(Double)
     case bool(Bool)
@@ -311,13 +311,54 @@ public enum JSONValue: Decodable, Equatable, Sendable {
         else { self = .null }
     }
 
-    var string: String? {
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case let .string(value): try container.encode(value)
+        case let .number(value): try container.encode(value)
+        case let .bool(value): try container.encode(value)
+        case let .array(value): try container.encode(value)
+        case let .object(value): try container.encode(value)
+        case .null: try container.encodeNil()
+        }
+    }
+
+    public var string: String? {
         if case let .string(value) = self { return value }
         return nil
     }
 
-    var strings: [String]? {
+    public var strings: [String]? {
         guard case let .array(values) = self else { return nil }
         return values.compactMap(\.string)
+    }
+
+    public var number: Double? {
+        if case let .number(value) = self { return value }
+        return nil
+    }
+
+    public var bool: Bool? {
+        if case let .bool(value) = self { return value }
+        return nil
+    }
+
+    public var array: [JSONValue]? {
+        if case let .array(value) = self { return value }
+        return nil
+    }
+
+    public var object: [String: JSONValue]? {
+        if case let .object(value) = self { return value }
+        return nil
+    }
+
+    public subscript(key: String) -> JSONValue? {
+        object?[key]
+    }
+
+    /// Parses arbitrary JSON bytes; nil if they aren't JSON.
+    public static func parse(_ data: Data) -> JSONValue? {
+        try? JSONDecoder().decode(JSONValue.self, from: data)
     }
 }

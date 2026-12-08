@@ -9,9 +9,15 @@ struct OpenNotchView: View {
             HeaderBar()
                 .frame(height: state.notch.notchSize.height)
             Group {
-                switch state.notch.tab {
-                case .home: HomeView()
-                case .shelf: ShelfView()
+                if let approval = state.hooks.approvals.first {
+                    ApprovalCard(approval: approval, position: 1, total: state.hooks.approvals.count)
+                        .id(approval.id)
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                } else {
+                    switch state.notch.tab {
+                    case .home: HomeView()
+                    case .shelf: ShelfView()
+                    }
                 }
             }
             .frame(maxHeight: .infinity)
